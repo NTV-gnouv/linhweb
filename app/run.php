@@ -130,6 +130,14 @@ try {
         ob_start();require __DIR__.'/Views/page.php';$content=ob_get_clean();render_front($page['title'],$content);exit;
     }
 } catch(Throwable $e) {
-    http_response_code(500);$message=envv('APP_DEBUG')==='true'?e($e->getMessage()):'Có lỗi xảy ra. Vui lòng thử lại sau.';render_front('Lỗi website','<section class="page-hero"><h1>Đã xảy ra lỗi</h1><p>'.$message.'</p></section>');exit;
+    error_log('[linhweb] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    http_response_code(500);
+    $message = envv('APP_DEBUG') === 'true' ? e($e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')') : 'Có lỗi xảy ra. Vui lòng thử lại sau.';
+    try {
+        render_front('Lỗi website', '<section class="page-hero"><h1>Đã xảy ra lỗi</h1><p>' . $message . '</p></section>');
+    } catch (Throwable $layoutError) {
+        echo '<!doctype html><meta charset="utf-8"><title>Lỗi website</title><body style="font-family:sans-serif;max-width:640px;margin:60px auto;padding:0 20px"><h1>Đã xảy ra lỗi</h1><p>' . $message . '</p></body>';
+    }
+    exit;
 }
 http_response_code(404);render_front('Không tìm thấy','<section class="page-hero"><h1>Không tìm thấy trang</h1><p>Địa chỉ bạn truy cập không tồn tại.</p><a href="'.e(url()).'">Về trang chủ</a></section>');

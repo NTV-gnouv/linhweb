@@ -2,13 +2,17 @@
 $siteTitle = setting('site_title', envv('APP_NAME', 'Healthy with Linh'));
 $siteLogo = trim(setting('site_logo'));
 $siteFavicon = trim(setting('site_favicon'));
-$menus = ContentRepository::menus();
+try {
+    $menus = ContentRepository::menus();
+} catch (Throwable $e) {
+    $menus = [];
+}
 $menuChildren = [];
 foreach ($menus as $menuItem) if (!empty($menuItem['parent_id'])) $menuChildren[(int)$menuItem['parent_id']][] = $menuItem;
 $menuRoots = array_values(array_filter($menus, static fn(array $item): bool => empty($item['parent_id'])));
-$menuHref = static fn(array $item): string => match ($item['item_type']) {
-    'home' => url(), 'about' => url('about'), 'category' => url('category', ['slug' => $item['target']]),
-    'page' => url('page', ['slug' => $item['target']]), default => $item['target']
+$menuHref = static fn(array $item): string => match ((string)($item['item_type'] ?? 'custom')) {
+    'home' => url(), 'about' => url('about'), 'category' => url('category', ['slug' => (string)($item['target'] ?? '')]),
+    'page' => url('page', ['slug' => (string)($item['target'] ?? '')]), default => (string)($item['target'] ?? '')
 };
 $language = 'en';
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="<?= e($description ?: setting('site_tagline')) ?>"><meta name="theme-color" content="<?= e(setting('primary_color','#4f9faa')) ?>"><title><?= e($title) ?> | <?= e($siteTitle) ?></title><?php if($siteFavicon!==''): ?><link rel="icon" href="<?= e(media_url($siteFavicon)) ?>"><link rel="apple-touch-icon" href="<?= e(media_url($siteFavicon)) ?>"><?php endif; ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="<?= e($basePath) ?>/assets/theme.css?v=20261216-clean-routes"><link rel="stylesheet" href="<?= e($basePath) ?>/assets/components.css"><link rel="stylesheet" href="<?= e($basePath) ?>/assets/cms.css?v=20261216-brand-account"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><style>:root{--cms-primary:<?= e(setting('primary_color','#4f9faa')) ?>;--cms-secondary:<?= e(setting('secondary_color','#BAE9EF')) ?>;--cms-secondary-2:<?= e(setting('secondary2_color','#FBFB9B')) ?>;--cms-secondary-3:<?= e(setting('secondary3_color','#f7f7f0')) ?>;--cms-button:<?= e(setting('button_color','#1c1c1c')) ?>;--cms-form:<?= e(setting('form_color','#ffffff')) ?>;--cms-button-hover:color-mix(in srgb,var(--cms-button),var(--cms-primary) 24%);--cms-accent:var(--cms-secondary-2);--cms-heading:"<?= e(setting('font_heading','Cormorant Garamond')) ?>",serif;--cms-body:"<?= e(setting('font_body','Inter')) ?>",sans-serif}</style><script>(function(){try{document.documentElement.lang=localStorage.getItem('linh-language')==='vi'?'vi':'en'}catch(e){}})();</script><script src="<?= e($basePath) ?>/assets/cms.js" defer></script></head><body>
