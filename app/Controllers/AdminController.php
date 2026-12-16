@@ -108,6 +108,16 @@ function admin_handle(string $route): void
                     $name=bin2hex(random_bytes(18)).'.'.$extensions[$mime];$full=$dir.'/'.$name;if(!move_uploaded_file($file['tmp_name'],$full))throw new RuntimeException('Không thể lưu ảnh.');
                     $relative='storage/uploads/'.date('Y/m').'/'.$name;$alt=trim((string)($_POST['alt_text']??''));$pdo->prepare('INSERT INTO media (file_name,original_name,file_path,mime_type,file_size,alt_text) VALUES (?,?,?,?,?,?)')->execute([$name,mb_substr((string)$file['name'],0,255),$relative,$mime,(int)$file['size'],mb_substr($alt,0,255)]);flash('Đã tải ảnh lên thư viện media.');
                 } elseif($action==='alt') {$pdo->prepare('UPDATE media SET alt_text=? WHERE id=?')->execute([mb_substr(trim((string)($_POST['alt_text']??'')),0,255),(int)$_POST['id']]);flash('Đã cập nhật mô tả ảnh.');}
+                elseif($action==='migrate-links') {
+                    $res=MediaMigrator::migrateAll($pdo,dirname(__DIR__,2));
+                    if($res['imported']===0&&$res['updated']===0&&$res['failed']===0) {
+                        flash('Tất cả ảnh hiện tại đã nằm trong Thư viện Media.');
+                    } else {
+                        $msg="Đã chuyển {$res['imported']} ảnh sang Thư viện Media và cập nhật {$res['updated']} mục nội dung.";
+                        if($res['failed']>0) $msg.=" ({$res['failed']} liên kết không tải được.)";
+                        flash($msg,$res['failed']>0&&$res['updated']===0?'error':'success');
+                    }
+                }
             } elseif ($section === 'settings' && $action==='save') {
                 $keys=['site_title','site_tagline','hero_title','hero_text_en','hero_text_vi','hero_image','home_intro_en','home_intro_vi','primary_color','secondary_color','secondary2_color','secondary3_color','button_color','form_color','font_heading','font_body','about_en','about_vi','about_image','contact_email','contact_whatsapp','social_instagram','social_facebook','social_youtube','social_tiktok'];
                 $stmt=$pdo->prepare('INSERT INTO settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
@@ -126,7 +136,7 @@ function admin_handle(string $route): void
     if($section==='categories'){$edit=null;if(isset($_GET['edit'])){$st=$pdo->prepare('SELECT * FROM categories WHERE id=?');$st->execute([(int)$_GET['edit']]);$edit=$st->fetch()?:null;}admin_output($section,['title'=>'Danh mục','categories'=>$pdo->query('SELECT c.*,(SELECT COUNT(*) FROM posts p WHERE p.category_id=c.id) post_count FROM categories c ORDER BY sort_order,name')->fetchAll(),'media'=>$pdo->query('SELECT * FROM media ORDER BY created_at DESC')->fetchAll(),'edit'=>$edit]);return;}
     if($section==='pages'){$edit=null;if(isset($_GET['edit'])){$st=$pdo->prepare('SELECT * FROM pages WHERE id=?');$st->execute([(int)$_GET['edit']]);$edit=$st->fetch()?:null;}admin_output($section,['title'=>'Trang','pages'=>$pdo->query('SELECT * FROM pages ORDER BY updated_at DESC')->fetchAll(),'media'=>$pdo->query('SELECT * FROM media ORDER BY created_at DESC')->fetchAll(),'edit'=>$edit]);return;}
     if($section==='menus'){$menus=$pdo->query('SELECT * FROM menu_items ORDER BY sort_order,id')->fetchAll();admin_output($section,['title'=>'Menu website','menus'=>$menus,'categories'=>$pdo->query('SELECT id,name,slug FROM categories ORDER BY name')->fetchAll(),'pages'=>$pdo->query("SELECT id,title,slug FROM pages WHERE status='published' ORDER BY title")->fetchAll()]);return;}
-    if($section==='media'){$media=$pdo->query('SELECT * FROM media ORDER BY created_at DESC')->fetchAll();admin_output($section,['title'=>'Thư viện media','media'=>$media]);return;}
+    if($section==='media'){$media=$pdo->query('SELECT * FROM media ORDER BY created_at DESC')->fetchAll();admin_output($section,['title'=>'Thư viện media','media'=>$media,'pendingMediaLinks'=>MediaMigrator::countPending($pdo)]);return;}
     if($section==='settings'){$keys=['site_title','site_tagline','hero_title','hero_text_en','hero_text_vi','hero_image','home_intro_en','home_intro_vi','primary_color','secondary_color','secondary2_color','secondary3_color','button_color','form_color','font_heading','font_body','about_en','about_vi','about_image','contact_email','contact_whatsapp','social_instagram','social_facebook','social_youtube','social_tiktok'];$settings=[];foreach($pdo->query('SELECT setting_key,setting_value FROM settings') as $row)$settings[$row['setting_key']]=$row['setting_value'];$media=$pdo->query('SELECT * FROM media ORDER BY created_at DESC')->fetchAll();admin_output($section,['title'=>'Thông tin & giao diện','settings'=>$settings,'settingKeys'=>$keys,'media'=>$media]);return;}
     if($section==='subscribers'){$data=['title'=>'Người đăng ký','subscribers'=>$pdo->query('SELECT * FROM subscribers ORDER BY created_at DESC')->fetchAll()];admin_output($section,$data);return;}
     http_response_code(404);admin_output('not-found',['title'=>'Không tìm thấy']);

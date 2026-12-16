@@ -51,7 +51,7 @@ $groups=[
                             <div class="image-preview-field" data-image-field>
                                 <div class="image-picker-row">
                                     <div class="image-mini-preview <?= $value===''?'is-empty':'' ?>" data-image-preview><img src="<?= $value!==''?e(media_url($value)):'' ?>" alt="" data-image-preview-img <?= $value===''?'hidden':'' ?>><i class="fa-regular fa-image" aria-hidden="true" data-image-preview-icon <?= $value!==''?'hidden':'' ?>></i></div>
-                                    <div class="image-picker"><input id="setting-<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($value) ?>" placeholder="Chọn ảnh từ thư viện media"><button class="button secondary" type="button" data-open-media data-target="setting-<?= e($key) ?>">Chọn ảnh</button><button class="button secondary" type="button" data-clear-image="setting-<?= e($key) ?>" <?= $value===''?'hidden':'' ?>>Xóa</button></div>
+                                    <div class="image-picker"><input id="setting-<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($value) ?>" readonly placeholder="Chọn ảnh từ thư viện Media"><button class="button secondary" type="button" data-open-media data-target="setting-<?= e($key) ?>">Chọn ảnh</button><button class="button secondary" type="button" data-clear-image="setting-<?= e($key) ?>" <?= $value===''?'hidden':'' ?>>Xóa</button></div>
                                 </div>
                             </div>
                         <?php elseif(in_array($key,['font_heading','font_body'],true)): ?>

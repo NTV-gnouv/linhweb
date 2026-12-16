@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/Models/ContentRepository.php';
+require_once __DIR__ . '/Models/MediaMigrator.php';
 require_once __DIR__ . '/Controllers/AdminController.php';
 
 $requestPath = rawurldecode((string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/'));

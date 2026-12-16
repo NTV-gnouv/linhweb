@@ -20,23 +20,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $schema = file_get_contents(__DIR__ . '/database/schema.sql');
             foreach (array_filter(array_map('trim', explode(';', (string)$schema))) as $statement) $pdo->exec($statement);
             if ((int)$pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn() > 0) throw new RuntimeException('Hệ thống đã có tài khoản quản trị. Trình cài đặt đã khóa.');
+            require_once __DIR__ . '/app/Models/ContentRepository.php';
+            require_once __DIR__ . '/app/Models/MediaMigrator.php';
             $pdo->beginTransaction();
             $insertAdmin = $pdo->prepare('INSERT INTO admins (username, password_hash) VALUES (?, ?)');
             $insertAdmin->execute([$username, password_hash($password, PASSWORD_DEFAULT)]);
             $categoryRows = [
-                ['Buddhism in Me','Phật Pháp Trong Tôi','buddhism'],
-                ['Business & Career','Sự Nghiệp & Kinh Doanh','business'],
-                ['Health & Wellness','Sức Khỏe & Lối Sống','health'],
-                ['Love Life','Cuộc Sống & Tình Yêu','love-life'],
-                ['Personal Story','Câu Chuyện Cá Nhân','personal-story'],
+                ['Buddhism in Me','Phật Pháp Trong Tôi','buddhism','img/59979e5305fa85a4dceb.jpg'],
+                ['Business & Career','Sự Nghiệp & Kinh Doanh','business','img/11ebd42a4f83cfdd9692.jpg'],
+                ['Health & Wellness','Sức Khỏe & Lối Sống','health','img/93a8bc6c27c5a79bfed4.jpg'],
+                ['Love Life','Cuộc Sống & Tình Yêu','love-life','img/b47cfcb96710e74ebe01.jpg'],
+                ['Personal Story','Câu Chuyện Cá Nhân','personal-story','img/b9f97042ebeb6bb532fa.jpg'],
             ];
-            $cat = $pdo->prepare('INSERT INTO categories (name,name_vi,slug,sort_order) VALUES (?,?,?,?)');
-            foreach ($categoryRows as $i => $row) $cat->execute([...$row, $i]);
+            $cat = $pdo->prepare('INSERT INTO categories (name,name_vi,slug,image_path,sort_order) VALUES (?,?,?,?,?)');
+            foreach ($categoryRows as $i => [$en,$vi,$slug,$bannerFile]) {
+                $bannerMedia = MediaMigrator::importLocalFile($pdo, __DIR__, $bannerFile, $en . ' banner');
+                $cat->execute([$en,$vi,$slug,$bannerMedia,$i]);
+            }
+            $aboutMedia = MediaMigrator::importLocalFile($pdo, __DIR__, 'img/dafd16468def0db154fe.jpg', 'Linh portrait') ?? '';
             $settings = [
                 'site_title'=>'Healthy with Linh','site_tagline'=>'Mindful living · Wellness · Personal stories',
                 'hero_title'=>'Healthy with Linh','hero_text_en'=>'A cozy corner dedicated to mindful living, wholesome wellness, career growth and stories from Vietnam to Europe.',
                 'hero_text_vi'=>'Góc nhỏ bình yên chia sẻ lối sống tỉnh thức, sức khỏe, sự nghiệp và hành trình từ Việt Nam đến châu Âu.',
-                'hero_image'=>'','home_intro_en'=>'Latest stories','home_intro_vi'=>'Bài viết mới nhất',
+                'hero_image'=>'','about_image'=>$aboutMedia,'home_intro_en'=>'Latest stories','home_intro_vi'=>'Bài viết mới nhất',
                 'primary_color'=>'#4f9faa','secondary_color'=>'#BAE9EF','secondary2_color'=>'#FBFB9B','secondary3_color'=>'#f7f7f0','button_color'=>'#1c1c1c','form_color'=>'#ffffff','font_heading'=>'Cormorant Garamond','font_body'=>'Lora',
                 'about_en'=>'Vietnamese woman living in Europe, exploring a healthier, more mindful and meaningful way of life.',
                 'about_vi'=>'Cô gái Việt Nam đang sống tại châu Âu, trên hành trình khám phá một lối sống khỏe mạnh, tỉnh thức và ý nghĩa hơn.',
@@ -53,12 +59,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 return preg_match($pattern, $source, $match) ? trim($match[1]) : null;
             };
             $posts = [
-                ['Finding Stillness in a Busy World: How Mindfulness Anchors My Everyday Life','Tìm Sự Bình Yên Giữa Nhịp Sống Hối Hả: Thiền Tập Trong Đời Thường','finding-stillness',1,'Whether kneeling quietly before the temple altar or taking three conscious breaths before a meeting, mindfulness brings us home to the present.','Dù là khoảnh khắc tĩnh tâm nơi cửa thiền hay ba hơi thở sâu trước một cuộc họp, chánh niệm giúp ta trở về với hiện tại.','https://images.unsplash.com/photo-1528319725582-ddc096101511?auto=format&fit=crop&w=1400&q=80'],
-                ['From a Small Town in Vietnam to Studying & Working Across Europe and the US','Từ Cô Gái Việt Nam Đến Du Học Và Làm Việc Tại Châu Âu & Mỹ','from-vietnam-to-europe',2,'Looking back at stepping out of my comfort zone, embracing Vietnamese heritage and building confidence across cultures.','Nhìn lại hành trình bước ra khỏi vùng an toàn, giữ gìn bản sắc Việt và tự tin trưởng thành giữa các nền văn hóa.','https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1400&q=80'],
-                ['5 Gentle Morning Habits That Keep Me Energized Through European Winters','5 Thói Quen Buổi Sáng Nhẹ Nhàng Giúp Mình Tràn Đầy Năng Lượng Mùa Đông Châu Âu','european-winter-wellness',3,'From warm herbal infusions and nourishing whole foods to fresh walks along the canals, small rituals create lasting vitality.','Từ trà thảo mộc ấm và thực phẩm lành mạnh đến những bước dạo quanh kênh đào, thói quen nhỏ tạo nên sức khỏe bền vững.','https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?auto=format&fit=crop&w=1400&q=80'],
+                ['Finding Stillness in a Busy World: How Mindfulness Anchors My Everyday Life','Tìm Sự Bình Yên Giữa Nhịp Sống Hối Hả: Thiền Tập Trong Đời Thường','finding-stillness',1,'Whether kneeling quietly before the temple altar or taking three conscious breaths before a meeting, mindfulness brings us home to the present.','Dù là khoảnh khắc tĩnh tâm nơi cửa thiền hay ba hơi thở sâu trước một cuộc họp, chánh niệm giúp ta trở về với hiện tại.','img/3fa54f64d4cd54930ddc.jpg'],
+                ['From a Small Town in Vietnam to Studying & Working Across Europe and the US','Từ Cô Gái Việt Nam Đến Du Học Và Làm Việc Tại Châu Âu & Mỹ','from-vietnam-to-europe',2,'Looking back at stepping out of my comfort zone, embracing Vietnamese heritage and building confidence across cultures.','Nhìn lại hành trình bước ra khỏi vùng an toàn, giữ gìn bản sắc Việt và tự tin trưởng thành giữa các nền văn hóa.','img/dee8db294080c0de9991.jpg'],
+                ['5 Gentle Morning Habits That Keep Me Energized Through European Winters','5 Thói Quen Buổi Sáng Nhẹ Nhàng Giúp Mình Tràn Đầy Năng Lượng Mùa Đông Châu Âu','european-winter-wellness',3,'From warm herbal infusions and nourishing whole foods to fresh walks along the canals, small rituals create lasting vitality.','Từ trà thảo mộc ấm và thực phẩm lành mạnh đến những bước dạo quanh kênh đào, thói quen nhỏ tạo nên sức khỏe bền vững.','img/fd2a33eea84728197156.jpg'],
             ];
             $p = $pdo->prepare('INSERT INTO posts (category_id,title,title_vi,slug,excerpt,excerpt_vi,content,content_vi,featured_image,status,featured,published_at) VALUES (?,?,?,?,?,?,?,?,?,\'published\',1,NOW())');
-            foreach ($posts as [$en,$vi,$slug,$category,$exEn,$exVi,$image]) $p->execute([$category,$en,$vi,$slug,$exEn,$exVi,$legacyBody($slug,'en') ?? '<p>' . $exEn . '</p>',$legacyBody($slug,'vi') ?? '<p>' . $exVi . '</p>',$image]);
+            foreach ($posts as [$en,$vi,$slug,$category,$exEn,$exVi,$imageFile]) {
+                $postMedia = MediaMigrator::importLocalFile($pdo, __DIR__, $imageFile, $en);
+                $p->execute([$category,$en,$vi,$slug,$exEn,$exVi,$legacyBody($slug,'en') ?? '<p>' . $exEn . '</p>',$legacyBody($slug,'vi') ?? '<p>' . $exVi . '</p>',$postMedia]);
+            }
             $menus = [['Home','Trang chủ','home',''],['About','Giới thiệu','about','']];
             foreach ($categoryRows as [$en,$vi,$slug]) $menus[] = [$en,$vi,'category',$slug];
             $m = $pdo->prepare('INSERT INTO menu_items (label,label_vi,item_type,target,sort_order) VALUES (?,?,?,?,?)');
