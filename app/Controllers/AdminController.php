@@ -48,7 +48,24 @@ function admin_handle(string $route): void
                 if ($action === 'delete') { $pdo->prepare('DELETE FROM categories WHERE id=?')->execute([(int)$_POST['id']]); flash('Đã xóa danh mục.'); }
                 elseif ($action === 'save') {
                     $id=(int)($_POST['id']??0); $name=trim((string)($_POST['name']??'')); if ($name==='') throw new RuntimeException('Tên danh mục không được để trống.');
-                    $vals=[$name,trim((string)($_POST['name_vi']??'')),unique_slug('categories',trim((string)($_POST['slug']??'')) ?: $name,$id),trim((string)($_POST['description']??'')),trim((string)($_POST['image_path']??''))?:null,(int)($_POST['sort_order']??0)];
+                    $imagePath=trim((string)($_POST['image_path']??''));
+                    if ($imagePath!=='') {
+                        $mediaStmt=$pdo->prepare('SELECT file_path FROM media WHERE file_path=? LIMIT 1');
+                        $mediaStmt->execute([$imagePath]);
+                        $foundMedia=$mediaStmt->fetchColumn();
+                        if ($foundMedia===false) {
+                            $existingPath=null;
+                            if ($id>0) {
+                                $curStmt=$pdo->prepare('SELECT image_path FROM categories WHERE id=? LIMIT 1');
+                                $curStmt->execute([$id]);
+                                $existingPath=(string)($curStmt->fetchColumn() ?: '');
+                            }
+                            if ($existingPath!==$imagePath) throw new RuntimeException('Vui lòng chọn ảnh banner từ thư viện media.');
+                        } else {
+                            $imagePath=(string)$foundMedia;
+                        }
+                    }
+                    $vals=[$name,trim((string)($_POST['name_vi']??'')),unique_slug('categories',trim((string)($_POST['slug']??'')) ?: $name,$id),trim((string)($_POST['description']??'')),$imagePath!==''?$imagePath:null,(int)($_POST['sort_order']??0)];
                     if ($id) {$vals[]=$id;$pdo->prepare('UPDATE categories SET name=?,name_vi=?,slug=?,description=?,image_path=?,sort_order=? WHERE id=?')->execute($vals);} else $pdo->prepare('INSERT INTO categories (name,name_vi,slug,description,image_path,sort_order) VALUES (?,?,?,?,?,?)')->execute($vals);
                     flash('Đã lưu danh mục.');
                 }
@@ -80,7 +97,7 @@ function admin_handle(string $route): void
             } elseif ($section === 'media') {
                 if($action==='delete'){
                     $stmt=$pdo->prepare('SELECT file_path FROM media WHERE id=?');$stmt->execute([(int)$_POST['id']]);$item=$stmt->fetch();
-                    if($item){$path=$item['file_path'];$ref=$pdo->prepare('SELECT COUNT(*) FROM posts WHERE featured_image=? OR content LIKE ? OR content_vi LIKE ?');$ref->execute([$path,'%'.$path.'%','%'.$path.'%']);$settingRef=$pdo->prepare('SELECT COUNT(*) FROM settings WHERE setting_value=?');$settingRef->execute([$path]);if((int)$ref->fetchColumn()+(int)$settingRef->fetchColumn()>0)throw new RuntimeException('Không thể xóa ảnh đang được bài viết hoặc giao diện sử dụng.');$pdo->prepare('DELETE FROM media WHERE id=?')->execute([(int)$_POST['id']]);$full=dirname(__DIR__,2).'/'.$path;if(is_file($full))unlink($full);}
+                    if($item){$path=$item['file_path'];$ref=$pdo->prepare('SELECT COUNT(*) FROM posts WHERE featured_image=? OR content LIKE ? OR content_vi LIKE ?');$ref->execute([$path,'%'.$path.'%','%'.$path.'%']);$settingRef=$pdo->prepare('SELECT COUNT(*) FROM settings WHERE setting_value=?');$settingRef->execute([$path]);$catRef=$pdo->prepare('SELECT COUNT(*) FROM categories WHERE image_path=?');$catRef->execute([$path]);if((int)$ref->fetchColumn()+(int)$settingRef->fetchColumn()+(int)$catRef->fetchColumn()>0)throw new RuntimeException('Không thể xóa ảnh đang được bài viết, danh mục hoặc giao diện sử dụng.');$pdo->prepare('DELETE FROM media WHERE id=?')->execute([(int)$_POST['id']]);$full=dirname(__DIR__,2).'/'.$path;if(is_file($full))unlink($full);}
                     flash('Đã xóa media.');
                 } elseif($action==='upload') {
                     $file=$_FILES['image']??null;if(!$file||$file['error']!==UPLOAD_ERR_OK)throw new RuntimeException('Chọn một ảnh để tải lên.');

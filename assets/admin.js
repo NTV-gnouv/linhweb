@@ -72,7 +72,35 @@
         insertButton.disabled = true;
         insertButton.textContent = targetInput ? 'Dùng ảnh này' : 'Chèn vào bài viết';
         mediaDialog.querySelector('[data-media-tab="library"]').click();
+        if (targetInput && targetInput.value) {
+            const currentItem = [...mediaDialog.querySelectorAll('[data-media-item]')].find((button) => button.dataset.path === targetInput.value);
+            if (currentItem) selectMedia(currentItem);
+        }
         mediaDialog.showModal();
+    };
+
+    const updateBannerFieldPreview = (input, mediaUrl = '') => {
+        const field = input?.closest('[data-banner-field]');
+        if (!field) return;
+        const preview = field.querySelector('[data-banner-preview]');
+        const img = field.querySelector('[data-banner-preview-img]');
+        const badge = field.querySelector('[data-banner-badge]');
+        const clearBtn = field.querySelector('[data-clear-image]');
+        const hasCustom = Boolean(input.value.trim());
+        const defaultUrl = field.dataset.defaultUrl || '';
+        const resolvedUrl = hasCustom ? mediaUrl : defaultUrl;
+        if (img) {
+            if (resolvedUrl) {
+                img.src = resolvedUrl;
+                img.hidden = false;
+            } else {
+                img.removeAttribute('src');
+                img.hidden = true;
+            }
+        }
+        if (preview) preview.classList.toggle('is-empty', !resolvedUrl);
+        if (badge) badge.hidden = hasCustom || !defaultUrl;
+        if (clearBtn) clearBtn.hidden = !hasCustom;
     };
 
     document.querySelectorAll('[data-open-media]').forEach((button) => {
@@ -81,6 +109,24 @@
             activeEditor = null;
             editorRange = null;
             openMediaDialog(button);
+        });
+    });
+
+    document.querySelectorAll('[data-clear-image]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.dataset.clearImage);
+            if (!input) return;
+            input.value = '';
+            updateBannerFieldPreview(input, '');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    });
+
+    document.querySelectorAll('[data-banner-title-input]').forEach((input) => {
+        const previewTitle = input.closest('form')?.querySelector('[data-banner-title-preview]');
+        if (!previewTitle) return;
+        input.addEventListener('input', () => {
+            previewTitle.textContent = input.value.trim() || 'Tên danh mục';
         });
     });
 
@@ -123,6 +169,7 @@
             const alt = mediaDialog.querySelector('[data-media-alt-input]').value.trim();
             if (targetInput) {
                 targetInput.value = selectedMedia.path;
+                updateBannerFieldPreview(targetInput, selectedMedia.url);
                 targetInput.dispatchEvent(new Event('input', { bubbles: true }));
             } else if (activeEditor) {
                 activeEditor.focus();

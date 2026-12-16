@@ -41,6 +41,34 @@ final class ContentRepository
         $stmt->execute([$id]); return $stmt->fetchAll();
     }
     public static function menus(): array { return db()->query('SELECT * FROM menu_items WHERE is_visible=1 ORDER BY sort_order,id')->fetchAll(); }
+    public static function defaultCategoryBanner(string $slug): ?string
+    {
+        $map = [
+            'buddhism' => 'img/59979e5305fa85a4dceb.jpg',
+            'business' => 'img/11ebd42a4f83cfdd9692.jpg',
+            'health' => 'img/93a8bc6c27c5a79bfed4.jpg',
+            'love-life' => 'img/b47cfcb96710e74ebe01.jpg',
+            'personal-story' => 'img/b9f97042ebeb6bb532fa.jpg',
+        ];
+        return $map[$slug] ?? null;
+    }
+    public static function categoryBanner(array $category): ?string
+    {
+        $custom = trim((string)($category['image_path'] ?? ''));
+        if ($custom !== '') return $custom;
+        return self::defaultCategoryBanner((string)($category['slug'] ?? ''));
+    }
+    public static function categoryKicker(string $slug): array
+    {
+        $map = [
+            'buddhism' => ['MINDFULNESS · COMPASSION · INNER PEACE', 'CHÁNH NIỆM · TỪ BI · BÌNH AN NỘI TÂM'],
+            'business' => ['CAREER · COURAGE · GLOBAL JOURNEY', 'SỰ NGHIỆP · DŨNG CẢM · HÀNH TRÌNH THẾ GIỚI'],
+            'health' => ['NOURISH · MOVE · RESTORE', 'NUÔI DƯỠNG · VẬN ĐỘNG · PHỤC HỒI'],
+            'love-life' => ['CONNECTION · LOVE · EVERYDAY LIFE', 'KẾT NỐI · TÌNH YÊU · ĐỜI SỐNG HẰNG NGÀY'],
+            'personal-story' => ['MEMORIES · GROWTH · LIFE', 'KỶ NIỆM · TRƯỞNG THÀNH · CUỘC SỐNG'],
+        ];
+        return $map[$slug] ?? ['CATEGORY', 'CHUYÊN MỤC'];
+    }
     public static function pageBySlug(string $slug): ?array
     {
         $stmt = db()->prepare("SELECT * FROM pages WHERE slug=? AND status='published' LIMIT 1"); $stmt->execute([$slug]); return $stmt->fetch() ?: null;
