@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $aboutMedia = MediaMigrator::importLocalFile($pdo, __DIR__, 'img/dafd16468def0db154fe.jpg', 'Linh portrait') ?? '';
             $settings = [
-                'site_title'=>'Healthy with Linh','site_tagline'=>'Mindful living · Wellness · Personal stories',
+                'site_title'=>'Healthy with Linh','site_tagline'=>'Mindful living · Wellness · Personal stories','site_logo'=>'','site_favicon'=>'',
                 'hero_title'=>'Healthy with Linh','hero_text_en'=>'A cozy corner dedicated to mindful living, wholesome wellness, career growth and stories from Vietnam to Europe.',
                 'hero_text_vi'=>'Góc nhỏ bình yên chia sẻ lối sống tỉnh thức, sức khỏe, sự nghiệp và hành trình từ Việt Nam đến châu Âu.',
                 'hero_image'=>'','about_image'=>$aboutMedia,'home_intro_en'=>'Latest stories','home_intro_vi'=>'Bài viết mới nhất',

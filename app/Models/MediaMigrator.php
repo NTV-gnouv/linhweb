@@ -51,12 +51,12 @@ final class MediaMigrator
             }
         }
 
-        $settingsStmt = $pdo->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('hero_image','about_image')");
+        $settingsStmt = $pdo->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('site_logo','site_favicon','hero_image','about_image')");
         $settingMap = [];
         foreach ($settingsStmt as $row) {
             $settingMap[$row['setting_key']] = trim((string)$row['setting_value']);
         }
-        foreach (['hero_image', 'about_image'] as $key) {
+        foreach (['site_logo', 'site_favicon', 'hero_image', 'about_image'] as $key) {
             $val = $settingMap[$key] ?? '';
             if ($val === '' && $key === 'about_image') {
                 $val = 'img/dafd16468def0db154fe.jpg';
@@ -148,10 +148,10 @@ final class MediaMigrator
         // 4. Migrate settings hero_image and about_image
         $upsertSetting = $pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
         $settingMap = [];
-        foreach ($pdo->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('hero_image','about_image')") as $row) {
+        foreach ($pdo->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('site_logo','site_favicon','hero_image','about_image')") as $row) {
             $settingMap[$row['setting_key']] = trim((string)$row['setting_value']);
         }
-        foreach (['hero_image' => 'Hero banner', 'about_image' => 'Linh portrait'] as $key => $alt) {
+        foreach (['site_logo' => 'Site logo', 'site_favicon' => 'Site favicon', 'hero_image' => 'Hero banner', 'about_image' => 'Linh portrait'] as $key => $alt) {
             $val = $settingMap[$key] ?? '';
             $source = $val !== '' ? $val : ($key === 'about_image' ? 'img/dafd16468def0db154fe.jpg' : '');
             if ($source !== '' && ($val === '' || !isset($mediaSet[$val]))) {

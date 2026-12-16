@@ -10,7 +10,8 @@ $colorDefaults=[
     'form_color'=>'#ffffff',
 ];
 $labels=[
-    'site_title'=>'Tên website','site_tagline'=>'Mô tả ngắn','hero_title'=>'Tiêu đề trang chủ',
+    'site_title'=>'Tên website','site_tagline'=>'Mô tả ngắn','site_logo'=>'Logo website','site_favicon'=>'Favicon (biểu tượng tab)',
+    'hero_title'=>'Tiêu đề trang chủ',
     'hero_text_en'=>'Mô tả trang chủ (English)','hero_text_vi'=>'Mô tả trang chủ (Tiếng Việt)',
     'home_intro_en'=>'Tiêu đề danh sách bài (English)','home_intro_vi'=>'Tiêu đề danh sách bài (Tiếng Việt)',
     'about_en'=>'Giới thiệu (English)','about_vi'=>'Giới thiệu (Tiếng Việt)',
@@ -23,7 +24,7 @@ $labels=[
     'form_color'=>'Màu nền form',
 ];
 $groups=[
-    ['title'=>'Thương hiệu','description'=>'Tên và phần giới thiệu ngắn dùng chung trên toàn website.','fields'=>['site_title','site_tagline']],
+    ['title'=>'Thương hiệu','description'=>'Tên, logo, favicon và phần giới thiệu ngắn dùng chung trên toàn website.','fields'=>['site_title','site_tagline','site_logo','site_favicon']],
     ['title'=>'Trang chủ','description'=>'Tiêu đề, nội dung hero và phần mở đầu danh sách bài viết.','fields'=>['hero_title','hero_text_en','hero_text_vi','hero_image','home_intro_en','home_intro_vi']],
     ['title'=>'Bảng màu','description'=>'Chọn màu chủ đạo, màu trang trí, màu button và màu nền form riêng để nội dung form luôn dễ đọc.','fields'=>['primary_color','secondary_color','secondary2_color','secondary3_color','button_color','form_color']],
     ['title'=>'Kiểu chữ','description'=>'Chọn font tiêu đề và font nội dung cho giao diện công khai.','fields'=>['font_heading','font_body']],
@@ -39,7 +40,7 @@ $groups=[
         <section class="panel settings-panel">
             <div class="settings-section-heading"><div><span class="settings-section-mark"></span><h2><?= e($group['title']) ?></h2></div><p><?= e($group['description']) ?></p></div>
             <div class="settings-grid">
-                <?php foreach($group['fields'] as $key): $value=(string)($settings[$key]??''); $isLong=in_array($key,['site_tagline','hero_text_en','hero_text_vi','home_intro_en','home_intro_vi','about_en','about_vi'],true); $isImage=in_array($key,['hero_image','about_image'],true); $isColor=array_key_exists($key,$colorDefaults); ?>
+                <?php foreach($group['fields'] as $key): $value=(string)($settings[$key]??''); $isLong=in_array($key,['site_tagline','hero_text_en','hero_text_vi','home_intro_en','home_intro_vi','about_en','about_vi'],true); $isImage=in_array($key,['site_logo','site_favicon','hero_image','about_image'],true); $isColor=array_key_exists($key,$colorDefaults); ?>
                     <label class="settings-field <?= $isLong?'settings-field-wide':'' ?> <?= $isColor?'settings-field-color':'' ?>" for="setting-<?= e($key) ?>"><span class="settings-field-label"><?= e($labels[$key]??$key) ?></span>
                         <?php if($isColor): $safeColor=preg_match('/^#[0-9a-fA-F]{6}$/',$value)?$value:$colorDefaults[$key]; ?>
                             <div class="color-control" data-color-control>

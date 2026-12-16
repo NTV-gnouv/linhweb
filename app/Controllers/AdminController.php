@@ -119,10 +119,37 @@ function admin_handle(string $route): void
                     }
                 }
             } elseif ($section === 'settings' && $action==='save') {
-                $keys=['site_title','site_tagline','hero_title','hero_text_en','hero_text_vi','hero_image','home_intro_en','home_intro_vi','primary_color','secondary_color','secondary2_color','secondary3_color','button_color','form_color','font_heading','font_body','about_en','about_vi','about_image','contact_email','contact_whatsapp','social_instagram','social_facebook','social_youtube','social_tiktok'];
+                $keys=['site_title','site_tagline','site_logo','site_favicon','hero_title','hero_text_en','hero_text_vi','hero_image','home_intro_en','home_intro_vi','primary_color','secondary_color','secondary2_color','secondary3_color','button_color','form_color','font_heading','font_body','about_en','about_vi','about_image','contact_email','contact_whatsapp','social_instagram','social_facebook','social_youtube','social_tiktok'];
                 $stmt=$pdo->prepare('INSERT INTO settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
                 foreach($keys as $key){$value=trim((string)($_POST[$key]??''));if(in_array($key,['primary_color','secondary_color','secondary2_color','secondary3_color','button_color','form_color'],true)&&!preg_match('/^#[0-9a-fA-F]{6}$/',$value))throw new RuntimeException('Vui lòng chọn mã màu hợp lệ cho giao diện và form.');if(str_starts_with($key,'social_')&&$value!==''){$scheme=strtolower((string)parse_url($value,PHP_URL_SCHEME));if(!filter_var($value,FILTER_VALIDATE_URL)||!in_array($scheme,['http','https'],true))throw new RuntimeException('Liên kết mạng xã hội phải bắt đầu bằng http:// hoặc https://.');}if($key==='contact_email'&&$value!==''&&!filter_var($value,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Email liên hệ không hợp lệ.');$stmt->execute([$key,$value]);}
                 flash('Đã cập nhật thông tin và giao diện website.');
+            } elseif ($section === 'account' && $action==='update-account') {
+                $adminId=(int)($_SESSION['admin_id']??0);
+                $stmt=$pdo->prepare('SELECT id,username,password_hash FROM admins WHERE id=? LIMIT 1');
+                $stmt->execute([$adminId]);
+                $currentAdmin=$stmt->fetch();
+                if(!$currentAdmin) throw new RuntimeException('Không tìm thấy tài khoản quản trị hiện tại.');
+                $newUsername=trim((string)($_POST['username']??''));
+                $currentPassword=(string)($_POST['current_password']??'');
+                $newPassword=(string)($_POST['new_password']??'');
+                $confirmPassword=(string)($_POST['confirm_password']??'');
+                if(!preg_match('/^[A-Za-z0-9_.-]{3,80}$/',$newUsername)) throw new RuntimeException('Tên đăng nhập cần từ 3–80 ký tự, chỉ gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.');
+                if($currentPassword===''||!password_verify($currentPassword,(string)$currentAdmin['password_hash'])) throw new RuntimeException('Mật khẩu hiện tại không chính xác.');
+                $dup=$pdo->prepare('SELECT id FROM admins WHERE username=? AND id<>? LIMIT 1');
+                $dup->execute([$newUsername,$adminId]);
+                if($dup->fetch()) throw new RuntimeException('Tên đăng nhập này đã được sử dụng.');
+                if($newPassword!=='') {
+                    if(strlen($newPassword)<8) throw new RuntimeException('Mật khẩu mới phải có ít nhất 8 ký tự (khuyên dùng từ 12 ký tự trở lên).');
+                    if(!hash_equals($newPassword,$confirmPassword)) throw new RuntimeException('Xác nhận mật khẩu mới không khớp.');
+                    $pdo->prepare('UPDATE admins SET username=?,password_hash=? WHERE id=?')->execute([$newUsername,password_hash($newPassword,PASSWORD_DEFAULT),$adminId]);
+                    session_regenerate_id(true);
+                    $_SESSION['admin_name']=$newUsername;
+                    flash('Đã cập nhật tên đăng nhập và mật khẩu quản trị.');
+                } else {
+                    $pdo->prepare('UPDATE admins SET username=? WHERE id=?')->execute([$newUsername,$adminId]);
+                    $_SESSION['admin_name']=$newUsername;
+                    flash('Đã cập nhật tên đăng nhập quản trị.');
+                }
             } elseif ($section === 'subscribers' && $action==='delete') {$pdo->prepare('DELETE FROM subscribers WHERE id=?')->execute([(int)$_POST['id']]);flash('Đã xóa người đăng ký.');}
             redirect('admin/'.$section);
         } catch (Throwable $e) { flash(envv('APP_DEBUG')==='true'?$e->getMessage():'Không thể lưu thay đổi. Vui lòng kiểm tra dữ liệu.', 'error'); redirect('admin/'.$section,isset($_POST['id'])?['edit'=>(int)$_POST['id']]:[]); }
@@ -137,7 +164,8 @@ function admin_handle(string $route): void
     if($section==='pages'){$edit=null;if(isset($_GET['edit'])){$st=$pdo->prepare('SELECT * FROM pages WHERE id=?');$st->execute([(int)$_GET['edit']]);$edit=$st->fetch()?:null;}admin_output($section,['title'=>'Trang','pages'=>$pdo->query('SELECT * FROM pages ORDER BY updated_at DESC')->fetchAll(),'media'=>$pdo->query('SELECT * FROM media ORDER BY created_at DESC')->fetchAll(),'edit'=>$edit]);return;}
     if($section==='menus'){$menus=$pdo->query('SELECT * FROM menu_items ORDER BY sort_order,id')->fetchAll();admin_output($section,['title'=>'Menu website','menus'=>$menus,'categories'=>$pdo->query('SELECT id,name,slug FROM categories ORDER BY name')->fetchAll(),'pages'=>$pdo->query("SELECT id,title,slug FROM pages WHERE status='published' ORDER BY title")->fetchAll()]);return;}
     if($section==='media'){$media=$pdo->query('SELECT * FROM media ORDER BY created_at DESC')->fetchAll();admin_output($section,['title'=>'Thư viện media','media'=>$media,'pendingMediaLinks'=>MediaMigrator::countPending($pdo)]);return;}
-    if($section==='settings'){$keys=['site_title','site_tagline','hero_title','hero_text_en','hero_text_vi','hero_image','home_intro_en','home_intro_vi','primary_color','secondary_color','secondary2_color','secondary3_color','button_color','form_color','font_heading','font_body','about_en','about_vi','about_image','contact_email','contact_whatsapp','social_instagram','social_facebook','social_youtube','social_tiktok'];$settings=[];foreach($pdo->query('SELECT setting_key,setting_value FROM settings') as $row)$settings[$row['setting_key']]=$row['setting_value'];$media=$pdo->query('SELECT * FROM media ORDER BY created_at DESC')->fetchAll();admin_output($section,['title'=>'Thông tin & giao diện','settings'=>$settings,'settingKeys'=>$keys,'media'=>$media]);return;}
+    if($section==='settings'){$keys=['site_title','site_tagline','site_logo','site_favicon','hero_title','hero_text_en','hero_text_vi','hero_image','home_intro_en','home_intro_vi','primary_color','secondary_color','secondary2_color','secondary3_color','button_color','form_color','font_heading','font_body','about_en','about_vi','about_image','contact_email','contact_whatsapp','social_instagram','social_facebook','social_youtube','social_tiktok'];$settings=[];foreach($pdo->query('SELECT setting_key,setting_value FROM settings') as $row)$settings[$row['setting_key']]=$row['setting_value'];$media=$pdo->query('SELECT * FROM media ORDER BY created_at DESC')->fetchAll();admin_output($section,['title'=>'Thông tin & giao diện','settings'=>$settings,'settingKeys'=>$keys,'media'=>$media]);return;}
+    if($section==='account'){$st=$pdo->prepare('SELECT id,username,created_at FROM admins WHERE id=? LIMIT 1');$st->execute([(int)($_SESSION['admin_id']??0)]);$adminAccount=$st->fetch()?:['id'=>0,'username'=>(string)($_SESSION['admin_name']??'admin'),'created_at'=>''];admin_output($section,['title'=>'Tài khoản quản trị','adminAccount'=>$adminAccount]);return;}
     if($section==='subscribers'){$data=['title'=>'Người đăng ký','subscribers'=>$pdo->query('SELECT * FROM subscribers ORDER BY created_at DESC')->fetchAll()];admin_output($section,$data);return;}
     http_response_code(404);admin_output('not-found',['title'=>'Không tìm thấy']);
 }
