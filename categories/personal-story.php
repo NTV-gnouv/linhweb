@@ -1,0 +1,4 @@
+<?php $basePath='../'; $activeNav='personal'; $pageTitle='Câu chuyện cá nhân | Healthy with Linh'; include dirname(__DIR__).'/includes/header.php'; ?>
+<section class="category-hero" style="background-image:url('../img/b9f97042ebeb6bb532fa.jpg')"><div class="copy"><div class="kicker"><span data-lang="en">MEMORIES · GROWTH · LIFE</span><span data-lang="vi">KỶ NIỆM · TRƯỞNG THÀNH · CUỘC SỐNG</span></div><h1><span data-lang="en">Personal Story</span><span data-lang="vi">Câu Chuyện Cá Nhân</span></h1></div></section>
+<div class="container"><div class="category-empty"><h2 data-lang="en">Content coming soon</h2><h2 data-lang="vi">Chưa có nội dung</h2><p data-lang="en">Articles for this category will be published here.</p><p data-lang="vi">Các bài viết trong chuyên mục này đang được chuẩn bị.</p></div></div>
+<?php include dirname(__DIR__).'/includes/footer.php'; ?>

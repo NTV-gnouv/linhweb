@@ -1,0 +1,4 @@
+<?php $basePath='../'; $activeNav='buddhism'; $pageTitle='Phật pháp trong tôi | Healthy with Linh'; include dirname(__DIR__).'/includes/header.php'; ?>
+<section class="category-hero" style="background-image:url('../img/59979e5305fa85a4dceb.jpg')"><div class="copy"><div class="kicker"><span data-lang="en">MINDFULNESS · COMPASSION · INNER PEACE</span><span data-lang="vi">CHÁNH NIỆM · TỪ BI · BÌNH AN NỘI TÂM</span></div><h1><span data-lang="en">Buddhism in Me</span><span data-lang="vi">Phật Pháp Trong Tôi</span></h1></div></section>
+<div class="container"><div class="category-empty"><h2 data-lang="en">Content coming soon</h2><h2 data-lang="vi">Chưa có nội dung</h2><p data-lang="en">Articles for this category will be published here.</p><p data-lang="vi">Các bài viết trong chuyên mục này đang được chuẩn bị.</p></div></div>
+<?php include dirname(__DIR__).'/includes/footer.php'; ?>

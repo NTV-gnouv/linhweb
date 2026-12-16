@@ -1,0 +1,4 @@
+<?php $basePath='../'; $activeNav='business'; $pageTitle='Sự nghiệp & kinh doanh | Healthy with Linh'; include dirname(__DIR__).'/includes/header.php'; ?>
+<section class="category-hero" style="background-image:url('../img/11ebd42a4f83cfdd9692.jpg')"><div class="copy"><div class="kicker"><span data-lang="en">CAREER · COURAGE · GLOBAL JOURNEY</span><span data-lang="vi">SỰ NGHIỆP · DŨNG CẢM · HÀNH TRÌNH THẾ GIỚI</span></div><h1><span data-lang="en">Business &amp; Career</span><span data-lang="vi">Sự Nghiệp &amp; Kinh Doanh</span></h1></div></section>
+<div class="container"><div class="category-empty"><h2 data-lang="en">Content coming soon</h2><h2 data-lang="vi">Chưa có nội dung</h2><p data-lang="en">Articles for this category will be published here.</p><p data-lang="vi">Các bài viết trong chuyên mục này đang được chuẩn bị.</p></div></div>
+<?php include dirname(__DIR__).'/includes/footer.php'; ?>

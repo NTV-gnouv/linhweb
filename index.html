@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy with Linh | Mindful Living, Wellness & Personal Stories</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Lora & Cormorant Garamond for Editorial Serif + Inter for Clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', '"Lora"', 'Georgia', 'serif'],
+                        body: ['"Lora"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        editorial: {
+                            bg: '#FFFFFF',
+                            surface: '#FAF9F6',
+                            border: '#EAEAEA',
+                            text: '#1C1C1C',
+                            muted: '#6E6E6E',
+                            accent: '#A67C52', // Warm Earthy Gold/Bronze
+                            nav: '#F4F5F7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #1C1C1C;
+            font-family: 'Lora', Georgia, serif;
+            overflow-x: hidden;
+        }
+        .editorial-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .ui-sans {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Subtle image hover zoom inspired by Olsen theme */
+        .post-img-wrap {
+            overflow: hidden;
+        }
+        .post-img-wrap img {
+            transition: transform 0.7s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .post-card:hover .post-img-wrap img {
+            transform: scale(1.03);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF9F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1C7BD;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#A67C52]/20 selection:text-[#1C1C1C]">
+
+    <!-- Top Navigation Bar (Inspired by reference image 1 & Olsen Header) -->
+    <header class="sticky top-0 z-40 bg-editorial-nav/95 backdrop-blur-sm border-b border-editorial-border transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14">
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="lg:hidden p-2 text-editorial-text hover:text-editorial-accent focus:outline-none" aria-label="Open Menu">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center space-x-7 ui-sans text-[11px] font-medium tracking-[0.16em] uppercase text-editorial-text">
+                    <a href="index.html" class="nav-link hover:text-editorial-accent transition-colors py-1 border-b border-transparent hover:border-editorial-accent" data-i18n="nav_home">HOME</a>
+                    <a href="about.html" class="nav-link hover:text-editorial-accent transition-colors py-1 border-b border-transparent hover:border-editorial-accent" data-i18n="nav_about">ABOUT</a>
+                    <a href="categories/buddhism.html" class="nav-link hover:text-editorial-accent transition-colors py-1 border-b border-transparent hover:border-editorial-accent" data-i18n="nav_buddhism">BUDDHISM IN ME</a>
+                    <a href="categories/business.html" class="nav-link hover:text-editorial-accent transition-colors py-1 border-b border-transparent hover:border-editorial-accent" data-i18n="nav_business">BUSINESS & CAREER</a>
+                    <a href="categories/health.html" class="nav-link hover:text-editorial-accent transition-colors py-1 border-b border-transparent hover:border-editorial-accent" data-i18n="nav_health">HEALTH</a>
+                    <a href="categories/love-life.html" class="nav-link hover:text-editorial-accent transition-colors py-1 border-b border-transparent hover:border-editorial-accent" data-i18n="nav_lovelife">LOVE LIFE</a>
+                    <a href="categories/personal-story.html" class="nav-link hover:text-editorial-accent transition-colors py-1 border-b border-transparent hover:border-editorial-accent" data-i18n="nav_personal">PERSONAL STORY</a>
+                </nav>
+
+                <!-- Right Controls: Language Switcher & Search/Social -->
+                <div class="flex items-center space-x-4">
+                    <!-- Bilingual Toggle Pill -->
+                    <div class="flex items-center bg-white border border-editorial-border rounded-full p-0.5 shadow-2xs ui-sans text-[11px] font-semibold">
+                        <button id="btn-lang-en" onclick="setLanguage('en')" class="px-3 py-1 rounded-full transition-all bg-editorial-text text-white">EN</button>
+                        <button id="btn-lang-vi" onclick="setLanguage('vi')" class="px-3 py-1 rounded-full transition-all text-editorial-muted hover:text-editorial-text">VI</button>
+                    </div>
+
+                    <a href="https://wa.me/31641546468" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center text-editorial-text hover:text-editorial-accent transition-colors" title="WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                    <a href="mailto:Linhhoang.mindfulness@gmail.com" class="hidden sm:inline-flex items-center text-editorial-text hover:text-editorial-accent transition-colors" title="Email Linh"><i class="fa-regular fa-envelope text-base"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Drawer -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-editorial-border px-6 py-5 space-y-3 ui-sans text-xs tracking-[0.15em] uppercase">
+            <a href="index.html" class="block py-1.5 text-editorial-text hover:text-editorial-accent" data-i18n="nav_home">HOME</a>
+            <a href="about.html" onclick="toggleMobileMenu()" class="block py-1.5 text-editorial-text hover:text-editorial-accent" data-i18n="nav_about">ABOUT</a>
+            <a href="categories/buddhism.html" class="block py-1.5 text-editorial-text hover:text-editorial-accent" data-i18n="nav_buddhism">BUDDHISM IN ME</a>
+            <a href="categories/business.html" class="block py-1.5 text-editorial-text hover:text-editorial-accent" data-i18n="nav_business">BUSINESS & CAREER</a>
+            <a href="categories/health.html" class="block py-1.5 text-editorial-text hover:text-editorial-accent" data-i18n="nav_health">HEALTH</a>
+            <a href="categories/love-life.html" class="block py-1.5 text-editorial-text hover:text-editorial-accent" data-i18n="nav_lovelife">LOVE LIFE</a>
+            <a href="categories/personal-story.html" class="block py-1.5 text-editorial-text hover:text-editorial-accent" data-i18n="nav_personal">PERSONAL STORY</a>
+        </div>
+    </header>
+
+    <!-- Site Brand Masthead (Classic Olsen Style Centered Editorial Header) -->
+    <section id="home" class="pt-14 pb-12 sm:pt-20 sm:pb-16 text-center px-4 border-b border-editorial-border/60">
+        <div class="max-w-3xl mx-auto">
+            <p class="ui-sans text-[11px] uppercase tracking-[0.25em] text-editorial-accent mb-3" data-i18n="site_tagline">
+                MINDFUL LIVING • WELLNESS • EUROPEAN JOURNEY
+            </p>
+            <h1 class="editorial-title text-5xl sm:text-6xl md:text-7xl font-normal tracking-tight text-editorial-text mb-4">
+                Healthy with Linh
+            </h1>
+            <div class="w-12 h-[1px] bg-editorial-accent mx-auto my-5"></div>
+            <p class="font-body italic text-editorial-muted text-base sm:text-lg max-w-xl mx-auto leading-relaxed" data-i18n="site_subtitle">
+                A cozy corner dedicated to mindful living, wholesome nutrition, career growth, and stories from Vietnam to Europe.
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content Container: Classic 2-Column Editorial Layout (Left 8 cols Blog Feed, Right 4 cols Sidebar) -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        
+        <!-- Active Category Indicator Bar -->
+        <div id="category-banner" class="hidden mb-10 pb-4 border-b border-editorial-border flex items-center justify-between">
+            <div>
+                <span class="ui-sans text-[10px] uppercase tracking-[0.2em] text-editorial-muted block" data-i18n="browsing_cat">BROWSING CATEGORY</span>
+                <h2 id="current-category-title" class="editorial-title text-2xl sm:text-3xl italic text-editorial-text mt-0.5">All Stories</h2>
+            </div>
+            <button onclick="filterCategory('all')" class="ui-sans text-[11px] uppercase tracking-[0.15em] text-editorial-accent hover:underline">
+                <span data-i18n="view_all">View All Posts</span> &times;
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
+            
+            <!-- LEFT COLUMN: Blog Posts & Full About Letter (8 Columns) -->
+            <div class="lg:col-span-8 space-y-16" id="blog-feed">
+                
+                <!-- Dynamic Blog Posts Container -->
+                <div id="posts-container" class="space-y-16">
+                    <!-- Rendered via JS -->
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Sidebar (4 Columns - Exact layout inspiration from Image 1 & Olsen Sidebar) -->
+            <aside class="lg:col-span-4 space-y-12">
+                
+                <!-- Widget 1: "Hello, I'm Linh" Author Card (Matches Image 1) -->
+                <div class="bg-editorial-surface/70 border border-editorial-border/80 rounded-2xl p-7">
+                    <div class="flex items-start justify-between gap-4 mb-4">
+                        <div>
+                            <span class="ui-sans text-xs text-editorial-muted block mb-1" data-i18n="sidebar_hello">Hello,</span>
+                            <h3 class="editorial-title italic text-3xl font-semibold text-editorial-text" data-i18n="sidebar_im_linh">I'm Linh</h3>
+                        </div>
+                        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0 bg-editorial-nav">
+                            <img 
+                                src="img/dafd16468def0db154fe.jpg"
+                                onerror="this.src='https://placehold.co/150x150/EAEAEA/1C1C1C?text=Linh'"
+                                alt="Linh Portrait" 
+                                class="w-full h-full object-cover"
+                            >
+                        </div>
+                    </div>
+                    <p class="font-body text-sm leading-relaxed text-editorial-muted mb-5" data-i18n="sidebar_bio">
+                        Welcome to Healthy with Linh, my cozy corner of the internet dedicated to my life story, mindful living, and wellness in Europe. Let's connect!
+                    </p>
+                    <a href="about.html" class="inline-block ui-sans text-[11px] uppercase tracking-[0.18em] font-medium text-editorial-text border-b border-editorial-text pb-0.5 hover:text-editorial-accent hover:border-editorial-accent transition-colors" data-i18n="sidebar_read_story">
+                        READ MY FULL STORY
+                    </a>
+                </div>
+
+                <!-- Widget 2: "Let's connect" (Matches Image 1 Typography & Dividers) -->
+                <div class="px-1">
+                    <h3 class="editorial-title italic text-3xl text-editorial-text mb-5" data-i18n="sidebar_connect">Let's connect</h3>
+                    <div class="divide-y divide-editorial-border border-b border-editorial-border ui-sans text-sm">
+                        <a href="https://wa.me/31641546468" target="_blank" rel="noopener" class="flex items-center justify-between py-3.5 text-editorial-text hover:text-editorial-accent transition-colors group">
+                            <span class="flex items-center gap-3.5">
+                                <i class="fa-brands fa-whatsapp text-lg w-5 text-center"></i>
+                                <span>WhatsApp (+31 641 546 468)</span>
+                            </span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </a>
+                        <a href="mailto:Linhhoang.mindfulness@gmail.com" class="flex items-center justify-between py-3.5 text-editorial-text hover:text-editorial-accent transition-colors group">
+                            <span class="flex items-center gap-3.5">
+                                <i class="fa-regular fa-envelope text-lg w-5 text-center"></i>
+                                <span class="truncate max-w-[220px]">Linhhoang.mindfulness@gmail.com</span>
+                            </span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </a>
+                        <a href="#instagram" onclick="showToast(currentLang === 'en' ? 'Opening Instagram @healthywithlinh' : 'Đang mở Instagram @healthywithlinh'); return false;" class="flex items-center justify-between py-3.5 text-editorial-text hover:text-editorial-accent transition-colors group">
+                            <span class="flex items-center gap-3.5">
+                                <i class="fa-brands fa-instagram text-lg w-5 text-center"></i>
+                                <span>Instagram</span>
+                            </span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </a>
+                        <a href="#pinterest" onclick="showToast(currentLang === 'en' ? 'Opening Pinterest Board' : 'Đang mở Pinterest'); return false;" class="flex items-center justify-between py-3.5 text-editorial-text hover:text-editorial-accent transition-colors group">
+                            <span class="flex items-center gap-3.5">
+                                <i class="fa-brands fa-pinterest text-lg w-5 text-center"></i>
+                                <span>Pinterest</span>
+                            </span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Widget 3: Categories (Olsen Classic Sidebar Style) -->
+                <div class="bg-white border border-editorial-border rounded-2xl p-7">
+                    <h4 class="ui-sans text-[11px] uppercase tracking-[0.2em] font-semibold text-center text-editorial-text pb-3 mb-4 border-b border-editorial-border" data-i18n="sidebar_categories">
+                        CATEGORIES
+                    </h4>
+                    <ul class="space-y-2.5 ui-sans text-xs">
+                        <li>
+                            <button onclick="filterCategory('all')" class="w-full flex items-center justify-between py-1.5 text-editorial-text hover:text-editorial-accent transition-colors">
+                                <span data-i18n="cat_all">All Journal Entries</span>
+                                <span class="text-editorial-muted">(3)</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="filterCategory('buddhism')" class="w-full flex items-center justify-between py-1.5 text-editorial-text hover:text-editorial-accent transition-colors">
+                                <span data-i18n="nav_buddhism">Buddhism in Me</span>
+                                <span class="text-editorial-muted">(1)</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="filterCategory('business')" class="w-full flex items-center justify-between py-1.5 text-editorial-text hover:text-editorial-accent transition-colors">
+                                <span data-i18n="nav_business">Business & Career</span>
+                                <span class="text-editorial-muted">(1)</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="filterCategory('health')" class="w-full flex items-center justify-between py-1.5 text-editorial-text hover:text-editorial-accent transition-colors">
+                                <span data-i18n="nav_health">Health & Mindful Living</span>
+                                <span class="text-editorial-muted">(1)</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Widget 4: Newsletter Subscription -->
+                <div class="bg-editorial-surface border border-editorial-border rounded-2xl p-7 text-center">
+                    <span class="ui-sans text-[10px] uppercase tracking-[0.2em] text-editorial-accent block mb-2" data-i18n="news_kicker">WEEKLY NOTES</span>
+                    <h4 class="editorial-title text-2xl text-editorial-text mb-2" data-i18n="news_title">Mindful Letters</h4>
+                    <p class="font-body text-xs text-editorial-muted leading-relaxed mb-5" data-i18n="news_desc">
+                        Receive gentle reflections, healthy recipes, and updates from Europe directly in your inbox.
+                    </p>
+                    <form onsubmit="handleSubscribe(event)" class="space-y-3">
+                        <input type="email" required placeholder="Your email address..." id="newsletter-input" class="w-full px-4 py-2.5 text-xs ui-sans bg-white border border-editorial-border rounded-lg focus:outline-none focus:border-editorial-accent">
+                        <button type="submit" class="w-full py-2.5 bg-editorial-text text-white ui-sans text-[11px] uppercase tracking-[0.18em] rounded-lg hover:bg-editorial-accent transition-colors" data-i18n="news_btn">
+                            SUBSCRIBE
+                        </button>
+                    </form>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-editorial-surface border-t border-editorial-border py-14 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="editorial-title text-3xl text-editorial-text mb-3">Healthy with Linh</h2>
+            <p class="font-body italic text-sm text-editorial-muted mb-6" data-i18n="footer_quote">
+                "Great stories and habits are worth sharing. Let's live healthier and inspire each other!"
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-6 ui-sans text-xs text-editorial-text mb-8">
+                <a href="https://wa.me/31641546468" target="_blank" rel="noopener" class="hover:text-editorial-accent transition-colors">
+                    <i class="fa-brands fa-whatsapp mr-1.5"></i> WhatsApp: +31 641 546 468
+                </a>
+                <a href="mailto:Linhhoang.mindfulness@gmail.com" class="hover:text-editorial-accent transition-colors">
+                    <i class="fa-regular fa-envelope mr-1.5"></i> Linhhoang.mindfulness@gmail.com
+                </a>
+            </div>
+            <p class="ui-sans text-[11px] uppercase tracking-[0.15em] text-editorial-muted">
+                &copy; 2026 Healthy with Linh. All Rights Reserved.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Subtle Custom Toast Notification (No alert() used) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-editorial-text text-white ui-sans text-xs px-5 py-3.5 rounded-full shadow-lg flex items-center gap-2.5">
+        <i class="fa-solid fa-check text-editorial-accent"></i>
+        <span id="toast-msg">Notification</span>
+    </div>
+
+    <script>
+        // Current active language ('en' or 'vi')
+        let currentLang = 'en';
+        let activeCategory = 'all';
+
+        // UI Translations Dictionary
+        const i18n = {
+            en: {
+                nav_home: "HOME",
+                nav_about: "ABOUT",
+                nav_buddhism: "BUDDHISM IN ME",
+                nav_business: "BUSINESS & CAREER",
+                nav_health: "HEALTH",
+                nav_lovelife: "LOVE LIFE",
+                nav_personal: "PERSONAL STORY",
+                site_tagline: "MINDFUL LIVING • WELLNESS • EUROPEAN JOURNEY",
+                site_subtitle: "A cozy corner dedicated to mindful living, wholesome nutrition, career growth, and stories from Vietnam to Europe.",
+                browsing_cat: "BROWSING CATEGORY",
+                view_all: "View All Posts",
+                about_kicker: "ABOUT ME & MY JOURNEY",
+                about_heading: "A Letter From Linh",
+                about_caption: "Mindfulness • Wellness • Growth",
+                contact_direct: "DIRECT CONTACT",
+                contact_invite: "Have a question or want to connect? Reach out anytime.",
+                sidebar_hello: "Hello,",
+                sidebar_im_linh: "I'm Linh",
+                sidebar_bio: "Welcome to Healthy with Linh, my cozy corner of the internet dedicated to my life story, mindful living, and wellness in Europe. Let's connect!",
+                sidebar_read_story: "READ MY FULL STORY",
+                sidebar_connect: "Let's connect",
+                sidebar_categories: "CATEGORIES",
+                cat_all: "All Journal Entries",
+                news_kicker: "WEEKLY NOTES",
+                news_title: "Mindful Letters",
+                news_desc: "Receive gentle reflections, healthy recipes, and updates from Europe directly in your inbox.",
+                news_btn: "SUBSCRIBE",
+                read_more: "CONTINUE READING",
+                close_article: "Back to Journal",
+                footer_quote: "\"Great stories and habits are worth sharing. Let's live healthier and inspire each other!\""
+            },
+            vi: {
+                nav_home: "TRANG CHỦ",
+                nav_about: "GIỚI THIỆU",
+                nav_buddhism: "PHẬT PHÁP TRONG TÔI",
+                nav_business: "SỰ NGHIỆP & KINH DOANH",
+                nav_health: "SỨC KHỎE",
+                nav_lovelife: "CUỘC SỐNG & TÌNH YÊU",
+                nav_personal: "CÂU CHUYỆN CÁ NHÂN",
+                site_tagline: "SỐNG TỈNH THỨC • SỨC KHỎE • HÀNH TRÌNH CHÂU ÂU",
+                site_subtitle: "Góc nhỏ bình yên chia sẻ về lối sống lành mạnh, dinh dưỡng, sự nghiệp và hành trình từ Việt Nam đến trời Âu.",
+                browsing_cat: "DANH MỤC ĐANG XEM",
+                view_all: "Xem tất cả bài viết",
+                about_kicker: "VỀ MÌNH & HÀNH TRÌNH",
+                about_heading: "Đôi Lời Tâm Tình Từ Linh",
+                about_caption: "Tỉnh thức • Sức khỏe • Trưởng thành",
+                contact_direct: "LIÊN HỆ TRỰC TIẾP",
+                contact_invite: "Kết nối hoặc trò chuyện cùng Linh bất cứ lúc nào nhé.",
+                sidebar_hello: "Xin chào,",
+                sidebar_im_linh: "Mình là Linh",
+                sidebar_bio: "Chào mừng bạn đến với Healthy with Linh, góc nhỏ lưu giữ câu chuyện cuộc sống, hành trình sống tỉnh thức và chăm sóc sức khỏe tại châu Âu.",
+                sidebar_read_story: "ĐỌC CÂU CHUYỆN CỦA LINH",
+                sidebar_connect: "Kết nối cùng Linh",
+                sidebar_categories: "CHUYÊN MỤC",
+                cat_all: "Tất cả bài viết",
+                news_kicker: "THƯ MỖI TUẦN",
+                news_title: "Nhật Ký Tỉnh Thức",
+                news_desc: "Nhận những chia sẻ nhẹ nhàng, công thức nấu ăn lành mạnh và câu chuyện từ châu Âu qua email.",
+                news_btn: "ĐĂNG KÝ NHẬN TIN",
+                read_more: "ĐỌC TIẾP BÀI VIẾT",
+                close_article: "Quay lại danh sách",
+                footer_quote: "\"Những câu chuyện hay và thói quen tốt luôn xứng đáng được sẻ chia. Cùng nhau sống khỏe hơn và trưởng thành hơn nhé!\""
+            }
+        };
+
+        // Exact About Section Content Provided by User (EN & VI)
+        const aboutLetters = {
+            en: `
+                <p class="font-medium text-editorial-text text-lg">Dear my beloved friends,</p>
+                <p>This is Linh, a Vietnamese woman living in Europe, exploring a healthier, more mindful and meaningful way of life.</p>
+                <p>From career and entrepreneurship to mindfulness, nutrition and personal growth, my journey has taught me that life is not just about achieving more, but also about finding balance and enjoying the little things.</p>
+                <p>Through <strong>Healthy with Linh</strong>, I share my everyday experiences, healthy recipes, fitness journey, mindful living and lessons along the way. Furthermore, I would love to share my journey from a little girl from a small town in Vietnam to Europe and hopefully that will motivate related people.</p>
+                <p>I'm not perfect, just learning, growing and figuring things out – one day at a time.</p>
+                <p>I believe great stories and habits are worth sharing. Let's live healthier and inspire each other!</p>
+                <p class="editorial-title italic text-2xl text-editorial-text pt-2">Love, Linh</p>
+            `,
+            vi: `
+                <p class="font-medium text-editorial-text text-lg">Xin chào, mình là Linh!</p>
+                <p>Mình là một cô gái Việt Nam đang sống tại châu Âu, trên hành trình khám phá một lối sống khỏe mạnh, tỉnh thức và ý nghĩa hơn.</p>
+                <p>Từ sự nghiệp, kinh doanh đến thiền tập, dinh dưỡng và phát triển bản thân, những trải nghiệm trong cuộc sống đã giúp mình nhận ra rằng: cuộc sống không chỉ là nỗ lực để đạt được nhiều thành tựu hơn, mà còn là học cách cân bằng và tận hưởng những điều giản dị mỗi ngày.</p>
+                <p>Thông qua <strong>Healthy with Linh</strong>, mình muốn chia sẻ những câu chuyện đời thường, công thức nấu ăn lành mạnh, hành trình tập luyện, lối sống tỉnh thức và những bài học mình tích lũy trên chặng đường trưởng thành. Đồng thời mình cũng muốn chia sẻ hành trình từ Việt Nam qua châu Âu du học và đi làm ở châu Âu và Mỹ của mình. Biết đâu sẽ là nguồn cảm hứng của các bạn trẻ đang có cùng chí hướng.</p>
+                <p>Mình không hoàn hảo, chỉ đơn giản là đang học hỏi, thay đổi và trưởng thành hơn mỗi ngày.</p>
+                <p class="editorial-title italic text-2xl text-editorial-text pt-2">Cùng nhau sống khỏe hơn và trưởng thành hơn nhé!</p>
+            `
+        };
+
+        // 3 Rich Sample Blog Posts tailored to Linh's uploaded photos & themes
+        const blogPosts = [
+            {
+                id: 1,
+                category: 'business',
+                categoryLabel: { en: 'BUSINESS & CAREER', vi: 'SỰ NGHIỆP & KINH DOANH' },
+                date: { en: 'OCTOBER 18, 2025 • BUDAPEST & EUROPE', vi: '18 THÁNG 10, 2025 • BUDAPEST & CHÂU ÂU' },
+                image: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80',
+                fallbackImg: 'https://placehold.co/1000x650/FAF9F6/1C1C1C?text=From+Vietnam+to+Europe',
+                title: {
+                    en: 'From a Small Town in Vietnam to Studying & Working Across Europe and the US',
+                    vi: 'Hành Trình Từ Cô Gái Nhỏ Ở Việt Nam Đến Du Học Và Làm Việc Tại Châu Âu & Mỹ'
+                },
+                excerpt: {
+                    en: 'Looking back at stepping out of my comfort zone, representing Vietnamese women in Europe, and learning that true confidence blooms when we embrace both our roots and global horizons.',
+                    vi: 'Nhìn lại chặng đường bước ra khỏi vùng an toàn, tự hào diện áo dài tại Diễn đàn Phụ nữ Việt Nam tại Châu Âu, và bài học về sự tự tin khi giữ gìn bản sắc Việt giữa trời Âu.'
+                },
+                fullText: {
+                    en: [
+                        'Growing up in a small town in Vietnam, moving abroad to study and build a career across Europe and the United States felt like a distant dream. Every step required courage—adapting to new cultures, navigating unfamiliar languages, and starting from scratch.',
+                        'Standing in my yellow Ao Dai at the Vietnamese Women’s Forum in Europe in Budapest reminded me how far that journey has come. Our heritage is not something we leave behind when we travel the world; it is our greatest anchor and strength.',
+                        'To any young person dreaming of studying or working internationally: you do not need to have everything figured out on day one. Stay curious, work with integrity, and take it one brave step at a time.'
+                    ],
+                    vi: [
+                        'Lớn lên từ một thị trấn nhỏ ở Việt Nam, việc đi du học và gây dựng sự nghiệp tại châu Âu và Mỹ từng là một giấc mơ rất xa. Mỗi bước đi đều đòi hỏi sự dũng cảm—từ việc thích nghi với văn hóa mới, ngôn ngữ mới cho đến việc tự lập từ con số không.',
+                        'Khoảnh khắc khoác lên mình tà áo dài vàng tại Diễn đàn Phụ nữ Việt Nam tại Châu Âu ở Budapest khiến mình nhận ra hành trình ấy ý nghĩa nhường nào. Cội nguồn Việt Nam không phải là điều ta bỏ lại phía sau khi ra thế giới, mà chính là điểm tựa vững chắc nhất.',
+                        'Gửi tới các bạn trẻ đang ấp ủ ước mơ vươn ra thế giới: bạn không cần phải hoàn hảo ngay từ ngày đầu tiên. Hãy giữ sự ham học hỏi, làm việc bằng sự tử tế và kiên trì bước từng bước một.'
+                    ]
+                }
+            },
+            {
+                id: 2,
+                category: 'buddhism',
+                categoryLabel: { en: 'BUDDHISM IN ME', vi: 'PHẬT PHÁP TRONG TÔI' },
+                date: { en: 'FEBRUARY 12, 2026 • MINDFULNESS', vi: '12 THÁNG 02, 2026 • SỐNG TỈNH THỨC' },
+                image: 'https://images.unsplash.com/photo-1528319725582-ddc096101511?auto=format&fit=crop&w=1200&q=80',
+                fallbackImg: 'https://placehold.co/1000x650/FAF9F6/1C1C1C?text=Buddhism+and+Inner+Peace',
+                title: {
+                    en: 'Finding Stillness in a Busy World: How Mindfulness Anchors My Everyday Life',
+                    vi: 'Tìm Sự Bình Yên Giữa Nhịp Sống Hối Hả: Thiền Tập & Phật Pháp Trong Đời Thường'
+                },
+                excerpt: {
+                    en: 'Whether kneeling quietly before the temple altar in a red Ao Dai during Lunar New Year or taking three conscious breaths before a meeting, mindfulness brings us home to the present.',
+                    vi: 'Dù là khoảnh khắc quỳ lạy bình an nơi cửa Phật ngày đầu năm hay chỉ đơn giản là ba hơi thở sâu trước giờ làm việc, sự tỉnh thức luôn đưa ta trở về với hiện tại.'
+                },
+                fullText: {
+                    en: [
+                        'For many years, I measured my worth by how busy my calendar was and how many goals I checked off. Yet the faster I ran, the easier it became to lose touch with simple joy.',
+                        'Practicing mindfulness and returning to Buddhist teachings taught me that peace is not waiting at the finish line—it is available right here in this breath. Lighting incense, offering gratitude, and slowing down remind me to treat myself and others with compassion.',
+                        'Even five minutes of quiet reflection each morning can transform how we respond to stress, work, and relationships.'
+                    ],
+                    vi: [
+                        'Suốt nhiều năm, mình từng đo lường giá trị bản thân bằng lịch trình dày đặc và những mục tiêu nối tiếp nhau. Nhưng càng chạy nhanh, mình càng dễ đánh mất niềm vui từ những điều giản dị.',
+                        'Thực hành chánh niệm và quay về với những lời dạy của Phật pháp giúp mình hiểu rằng bình an không nằm ở vạch đích, mà hiện hữu ngay trong từng hơi thở. Những phút giây tĩnh tâm nơi cửa thiền đầu năm nhắc nhở mình sống chậm lại, biết ơn và bao dung hơn.',
+                        'Chỉ cần năm phút tĩnh lặng mỗi sáng cũng đủ để thay đổi cách chúng ta đối diện với áp lực công việc và cuộc sống.'
+                    ]
+                }
+            },
+            {
+                id: 3,
+                category: 'health',
+                categoryLabel: { en: 'HEALTH & WELLNESS', vi: 'SỨC KHỎE & LỐI SỐNG' },
+                date: { en: 'JANUARY 24, 2026 • AMSTERDAM WINTER', vi: '24 THÁNG 01, 2026 • MÙA ĐÔNG AMSTERDAM' },
+                image: 'https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?auto=format&fit=crop&w=1200&q=80',
+                fallbackImg: 'https://placehold.co/1000x650/FAF9F6/1C1C1C?text=Amsterdam+Winter+Wellness',
+                title: {
+                    en: '5 Gentle Morning Habits That Keep Me Energized Through European Winters',
+                    vi: '5 Thói Quen Buổi Sáng Nhẹ Nhàng Giúp Mình Tràn Đầy Năng Lượng Suốt Mùa Đông Châu Âu'
+                },
+                excerpt: {
+                    en: 'From warm herbal infusions and nourishing whole foods to brisk canal-side walks in the snow—small daily rituals create lasting vitality.',
+                    vi: 'Từ ly trà ấm buổi sớm, bữa ăn lành mạnh đến những bước dạo bộ bên kênh đào Amsterdam phủ tuyết trắng—những thói quen nhỏ tạo nên sức khỏe bền vững.'
+                },
+                fullText: {
+                    en: [
+                        'European winters can be dark and chilly, making it tempting to hibernate indoors. Over the years, I have built a gentle morning rhythm that nurtures both physical vitality and mental clarity.',
+                        '1. Start with warm water and ginger before checking any screens. 2. Nourish your body with colorful, whole-food breakfasts rich in healthy fats and fiber. 3. Step outside for fresh air and movement—even a snowy walk along the Amsterdam canals lifts the spirit.',
+                        'Healthy living is never about extreme rules; it is about loving your body enough to care for it consistently.'
+                    ],
+                    vi: [
+                        'Mùa đông ở châu Âu thường lạnh và ít nắng, khiến chúng ta dễ rơi vào trạng thái uể oải. Qua nhiều năm, mình đã xây dựng cho bản thân những thói quen buổi sáng nhẹ nhàng để nuôi dưỡng cả thể chất lẫn tinh thần.',
+                        '1. Bắt đầu ngày mới với một ly nước ấm pha gừng trước khi chạm vào điện thoại. 2. Nạp năng lượng bằng bữa sáng tự nhiên giàu chất xơ và dinh dưỡng. 3. Bước ra ngoài hít thở khí trời—dù là tản bộ bên bờ kênh Amsterdam phủ tuyết trắng cũng giúp tinh thần phấn chấn.',
+                        'Sống khỏe không phải là những quy tắc khắt khe, mà là sự lắng nghe và yêu thương cơ thể mình mỗi ngày.'
+                    ]
+                }
+            }
+        ];
+
+        // Render Blog Posts based on Language and Selected Category
+        function renderPosts() {
+            const container = document.getElementById('posts-container');
+            const filtered = activeCategory === 'all'
+                ? blogPosts
+                : blogPosts.filter(p => p.category === activeCategory);
+
+            const pageById = {
+                1: 'blog/from-vietnam-to-europe.html',
+                2: 'blog/finding-stillness.html',
+                3: 'blog/european-winter-wellness.html'
+            };
+
+            container.innerHTML = filtered.map(post => `
+                <article class="post-card border-b border-editorial-border pb-14 last:border-b-0">
+                    <div class="text-center mb-6">
+                        <span class="ui-sans text-[11px] uppercase tracking-[0.22em] text-editorial-accent font-medium block mb-2">
+                            ${post.categoryLabel[currentLang]}
+                        </span>
+                        <h2 class="editorial-title text-3xl sm:text-4xl font-normal leading-snug max-w-2xl mx-auto">
+                            <a href="${pageById[post.id]}" class="text-editorial-text hover:text-editorial-accent transition-colors">
+                                ${post.title[currentLang]}
+                            </a>
+                        </h2>
+                        <p class="ui-sans text-[11px] uppercase tracking-[0.15em] text-editorial-muted mt-3">
+                            ${post.date[currentLang]}
+                        </p>
+                    </div>
+
+                    <a href="${pageById[post.id]}" class="post-img-wrap block rounded-xl mb-7 cursor-pointer shadow-xs bg-editorial-surface">
+                        <img
+                            src="${post.image}"
+                            onerror="this.src='${post.fallbackImg}'"
+                            alt="${post.title[currentLang]}"
+                            class="w-full h-72 sm:h-[420px] object-cover"
+                        >
+                    </a>
+
+                    <p class="font-body text-[15.5px] leading-[1.85] text-[#333333] mb-7">
+                        ${post.excerpt[currentLang]}
+                    </p>
+
+                    <div class="text-center">
+                        <a href="${pageById[post.id]}" class="inline-block ui-sans text-[11px] uppercase tracking-[0.2em] font-medium px-7 py-3 border border-editorial-text text-editorial-text hover:bg-editorial-text hover:text-white transition-all rounded-full">
+                            ${i18n[currentLang].read_more}
+                        </a>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // About letter is maintained on the dedicated about.html page
+        function renderAboutLetter() {
+            return;
+        }
+
+        // Switch Language (EN <-> VI)
+        function setLanguage(lang) {
+            currentLang = lang;
+            
+            // Update toggle buttons styling
+            const btnEn = document.getElementById('btn-lang-en');
+            const btnVi = document.getElementById('btn-lang-vi');
+            if (lang === 'en') {
+                btnEn.className = "px-3 py-1 rounded-full transition-all bg-editorial-text text-white";
+                btnVi.className = "px-3 py-1 rounded-full transition-all text-editorial-muted hover:text-editorial-text";
+                document.getElementById('newsletter-input').placeholder = "Your email address...";
+            } else {
+                btnVi.className = "px-3 py-1 rounded-full transition-all bg-editorial-text text-white";
+                btnEn.className = "px-3 py-1 rounded-full transition-all text-editorial-muted hover:text-editorial-text";
+                document.getElementById('newsletter-input').placeholder = "Nhập địa chỉ email của bạn...";
+            }
+
+            // Update all static UI text elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang][key]) {
+                    el.textContent = i18n[lang][key];
+                }
+            });
+
+            // Re-render dynamic sections
+            renderPosts();
+            renderAboutLetter();
+            updateCategoryBanner();
+        }
+
+        // Filter Posts by Category
+        function filterCategory(cat) {
+            activeCategory = cat;
+            renderPosts();
+            updateCategoryBanner();
+        }
+
+        function updateCategoryBanner() {
+            const banner = document.getElementById('category-banner');
+            const titleEl = document.getElementById('current-category-title');
+            if (activeCategory === 'all') {
+                banner.classList.add('hidden');
+            } else {
+                banner.classList.remove('hidden');
+                const found = blogPosts.find(p => p.category === activeCategory);
+                titleEl.textContent = found ? found.categoryLabel[currentLang] : activeCategory.toUpperCase();
+            }
+        }
+
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // Newsletter Submit Handler
+        function handleSubscribe(e) {
+            e.preventDefault();
+            document.getElementById('newsletter-input').value = '';
+            showToast(currentLang === 'en' ? 'Thank you for subscribing to Mindful Letters!' : 'Cảm ơn bạn đã đăng ký nhận thư từ Linh!');
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // Initialize Page
+        window.addEventListener('DOMContentLoaded', () => {
+            setLanguage('en');
+        });
+    </script>
+</body>
+</html>

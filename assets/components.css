@@ -1,0 +1,69 @@
+:root{
+  --button-bg:#FBFB9B;
+  --button-bg-hover:#BAE9EF;
+  --button-text:#1c1c1c;
+  --button-border:#1c1c1c;
+  --button-radius:999px;
+}
+
+/* Shared action controls */
+.lang-toggle button,
+.continue-link,
+.newsletter-form button,
+.newsletter-modal-close,
+.footer-socials a,
+.footer-socials span,
+.announcement-bar button{
+  font-family:"Inter",sans-serif;
+}
+
+.lang-toggle button.active{
+  background:var(--button-bg)!important;
+  color:var(--button-text)!important;
+  border:1px solid var(--button-border)!important;
+}
+.lang-toggle button:not(.active):hover{
+  background:var(--button-bg-hover)!important;
+  color:var(--button-text)!important;
+}
+
+.continue-link,
+.author-card>a,
+.newsletter-form button,
+.join-card .newsletter-form button,
+.newsletter-modal-card .newsletter-form button,
+.footer-socials a{
+  background:var(--button-bg);
+  color:var(--button-text);
+  border:1px solid var(--button-border);
+  border-radius:var(--button-radius);
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+}
+.continue-link:hover,
+.author-card>a:hover,
+.newsletter-form button:hover,
+.join-card .newsletter-form button:hover,
+.newsletter-modal-card .newsletter-form button:hover,
+.footer-socials a:hover{
+  background:var(--button-bg-hover);
+  color:var(--button-text);
+  border-color:var(--button-border);
+}
+
+.continue-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 22px}
+.newsletter-form button{height:46px;text-transform:uppercase;letter-spacing:.16em;cursor:pointer}
+.join-card .newsletter-form button,
+.newsletter-modal-card .newsletter-form button{background:var(--button-bg)!important;color:var(--button-text)!important;border:1px solid var(--button-border)!important;border-radius:var(--button-radius)}
+.join-card .newsletter-form button:hover,
+.newsletter-modal-card .newsletter-form button:hover{background:var(--button-bg-hover)!important}
+
+.newsletter-modal-close{background:var(--button-bg-hover)!important;color:var(--button-text)!important;border:1px solid var(--button-border)!important;border-radius:50%!important}
+.newsletter-modal-close:hover{background:var(--button-bg)!important}
+
+.footer-socials a,.footer-socials span{border:1px solid var(--button-border)!important;color:var(--button-text)!important;border-radius:50%!important;background:var(--button-bg)}
+.footer-socials a:hover{background:var(--button-bg-hover)!important;color:var(--button-text)!important}
+
+.mobile-menu-button{border:1px solid var(--button-border);background:var(--button-bg)}
+.connect-icon i{font-size:18px;width:18px;text-align:center}
+.footer-socials i{font-size:17px}
+.connect-links a:hover,.connect-link-text:hover{color:var(--accent)}

@@ -1,0 +1,4 @@
+<?php $basePath='../'; $activeNav='love'; $pageTitle='Cuộc sống & tình yêu | Healthy with Linh'; include dirname(__DIR__).'/includes/header.php'; ?>
+<section class="category-hero" style="background-image:url('../img/b47cfcb96710e74ebe01.jpg')"><div class="copy"><div class="kicker"><span data-lang="en">CONNECTION · LOVE · EVERYDAY LIFE</span><span data-lang="vi">KẾT NỐI · TÌNH YÊU · ĐỜI SỐNG HẰNG NGÀY</span></div><h1><span data-lang="en">Love Life</span><span data-lang="vi">Cuộc Sống &amp; Tình Yêu</span></h1></div></section>
+<div class="container"><div class="category-empty"><h2 data-lang="en">Content coming soon</h2><h2 data-lang="vi">Chưa có nội dung</h2><p data-lang="en">Articles for this category will be published here.</p><p data-lang="vi">Các bài viết trong chuyên mục này đang được chuẩn bị.</p></div></div>
+<?php include dirname(__DIR__).'/includes/footer.php'; ?>

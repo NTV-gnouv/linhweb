@@ -1,0 +1,4 @@
+<?php $basePath='../'; $activeNav='health'; $pageTitle='Sức khỏe | Healthy with Linh'; include dirname(__DIR__).'/includes/header.php'; ?>
+<section class="category-hero" style="background-image:url('../img/93a8bc6c27c5a79bfed4.jpg')"><div class="copy"><div class="kicker"><span data-lang="en">NOURISH · MOVE · RESTORE</span><span data-lang="vi">NUÔI DƯỠNG · VẬN ĐỘNG · PHỤC HỒI</span></div><h1><span data-lang="en">Health</span><span data-lang="vi">Sức Khỏe</span></h1></div></section>
+<div class="container"><div class="category-empty"><h2 data-lang="en">Content coming soon</h2><h2 data-lang="vi">Chưa có nội dung</h2><p data-lang="en">Articles for this category will be published here.</p><p data-lang="vi">Các bài viết trong chuyên mục này đang được chuẩn bị.</p></div></div>
+<?php include dirname(__DIR__).'/includes/footer.php'; ?>
