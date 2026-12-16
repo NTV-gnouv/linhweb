@@ -16,8 +16,12 @@ RewriteCond %{REQUEST_METHOD} =GET
 RewriteCond %{THE_REQUEST} \s/+([^\s?]*?)install\.php(?:[\s?]|$) [NC]
 RewriteRule ^install\.php$ /%1install [R=301,L]
 
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s/+([^\s?]*?)import\.php(?:[\s?]|$) [NC]
+RewriteRule ^import\.php$ /%1import [R=301,L]
+
 # Canonical clean application routes (override legacy physical files/folders).
-RewriteRule ^(about|blog|login|logout|subscribe|install)/?$ index.php [QSA,L]
+RewriteRule ^(about|blog|login|logout|subscribe|install|import)/?$ index.php [QSA,L]
 RewriteRule ^admin(?:/.*)?$ index.php [QSA,L]
 RewriteRule ^(post|category|page)/([^/]+)/?$ index.php [QSA,L]
 

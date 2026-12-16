@@ -41,7 +41,7 @@ function admin_handle(string $route): void
                     $date=trim((string)($_POST['published_at']??'')); $publishedAt=$status==='published' ? ($date!=='' ? date('Y-m-d H:i:s',strtotime($date) ?: time()) : date('Y-m-d H:i:s')) : null;
                     $values=[(int)($_POST['category_id']??0) ?: null,$title,$titleVi,$slug,trim((string)($_POST['excerpt']??'')),trim((string)($_POST['excerpt_vi']??'')),clean_html((string)($_POST['content']??'')),clean_html((string)($_POST['content_vi']??'')),trim((string)($_POST['featured_image']??'')) ?: null,$status,!empty($_POST['featured'])?1:0,$publishedAt];
                     if ($id) { $values[]=$id; $pdo->prepare('UPDATE posts SET category_id=?,title=?,title_vi=?,slug=?,excerpt=?,excerpt_vi=?,content=?,content_vi=?,featured_image=?,status=?,featured=?,published_at=? WHERE id=?')->execute($values); }
-                    else $pdo->prepare('INSERT INTO posts (category_id,title,title_vi,slug,excerpt,excerpt_vi,content,content_vi,featured_image,status,featured,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')->execute($values);
+                    else $pdo->prepare('INSERT INTO posts (category_id,title,title_vi,slug,excerpt,excerpt_vi,content,content_vi,featured_image,status,featured,published_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,NOW())')->execute($values);
                     flash('Đã lưu bài viết ' . ($status==='published'?'và xuất bản.':'ở dạng bản nháp.'));
                 }
             } elseif ($section === 'categories') {
@@ -66,7 +66,7 @@ function admin_handle(string $route): void
                         }
                     }
                     $vals=[$name,trim((string)($_POST['name_vi']??'')),unique_slug('categories',trim((string)($_POST['slug']??'')) ?: $name,$id),trim((string)($_POST['description']??'')),$imagePath!==''?$imagePath:null,(int)($_POST['sort_order']??0)];
-                    if ($id) {$vals[]=$id;$pdo->prepare('UPDATE categories SET name=?,name_vi=?,slug=?,description=?,image_path=?,sort_order=? WHERE id=?')->execute($vals);} else $pdo->prepare('INSERT INTO categories (name,name_vi,slug,description,image_path,sort_order) VALUES (?,?,?,?,?,?)')->execute($vals);
+                    if ($id) {$vals[]=$id;$pdo->prepare('UPDATE categories SET name=?,name_vi=?,slug=?,description=?,image_path=?,sort_order=? WHERE id=?')->execute($vals);} else $pdo->prepare('INSERT INTO categories (name,name_vi,slug,description,image_path,sort_order,created_at) VALUES (?,?,?,?,?,?,NOW())')->execute($vals);
                     flash('Đã lưu danh mục.');
                 }
             } elseif ($section === 'pages') {
@@ -74,7 +74,7 @@ function admin_handle(string $route): void
                 elseif ($action === 'save') {
                     $id=(int)($_POST['id']??0);$title=trim((string)($_POST['title']??''));if($title==='')throw new RuntimeException('Tiêu đề trang không được để trống.');
                     $status=($_POST['status']??'draft')==='published'?'published':'draft';$vals=[$title,trim((string)($_POST['title_vi']??'')),unique_slug('pages',trim((string)($_POST['slug']??''))?:$title,$id),clean_html((string)($_POST['content']??'')),clean_html((string)($_POST['content_vi']??'')),$status];
-                    if($id){$vals[]=$id;$pdo->prepare('UPDATE pages SET title=?,title_vi=?,slug=?,content=?,content_vi=?,status=? WHERE id=?')->execute($vals);}else $pdo->prepare('INSERT INTO pages (title,title_vi,slug,content,content_vi,status) VALUES (?,?,?,?,?,?)')->execute($vals);
+                    if($id){$vals[]=$id;$pdo->prepare('UPDATE pages SET title=?,title_vi=?,slug=?,content=?,content_vi=?,status=? WHERE id=?')->execute($vals);}else $pdo->prepare('INSERT INTO pages (title,title_vi,slug,content,content_vi,status,created_at) VALUES (?,?,?,?,?,?,NOW())')->execute($vals);
                     flash('Đã lưu trang.');
                 }
             } elseif ($section === 'menus') {

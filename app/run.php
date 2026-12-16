@@ -27,7 +27,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($requested === 'index.php' 
 
 if ($route === '') {
     if ($requested !== '' && $requested !== 'index.php') {
-        if (in_array($requested, ['about', 'blog', 'login', 'logout', 'subscribe', 'install', 'admin'], true)) {
+        if (in_array($requested, ['about', 'blog', 'login', 'logout', 'subscribe', 'install', 'import', 'admin'], true)) {
             $route = $requested;
         } elseif (preg_match('~^admin/([a-z0-9-]+)$~', $requested, $matches)) {
             $route = 'admin/' . $matches[1];
@@ -39,7 +39,7 @@ if ($route === '') {
         }
     }
 }
-if ($route === 'install') { require dirname(__DIR__) . '/install.php'; exit; }
+if ($route === 'install' || $route === 'import') { require dirname(__DIR__) . '/import.php'; exit; }
 if ($route === 'admin/media-upload') {
     require_admin();
     header('Content-Type: application/json; charset=utf-8');
@@ -130,6 +130,9 @@ try {
         ob_start();require __DIR__.'/Views/page.php';$content=ob_get_clean();render_front($page['title'],$content);exit;
     }
 } catch(Throwable $e) {
+    if ($e instanceof PDOException && ((string)$e->getCode() === '42S02' || str_contains($e->getMessage(), '42S02'))) {
+        redirect('import');
+    }
     error_log('[linhweb] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
     http_response_code(500);
     $message = envv('APP_DEBUG') === 'true' ? e($e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')') : 'Có lỗi xảy ra. Vui lòng thử lại sau.';
