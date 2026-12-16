@@ -1,17 +1,35 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/bootstrap.php';
-require __DIR__ . '/Models/ContentRepository.php';
-require __DIR__ . '/Controllers/AdminController.php';
+require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/Models/ContentRepository.php';
+require_once __DIR__ . '/Controllers/AdminController.php';
 
+$requestPath = rawurldecode((string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/'));
+if ($basePath !== '' && $requestPath === $basePath) {
+    $requestPath = '/';
+} elseif ($basePath !== '' && str_starts_with($requestPath, $basePath . '/')) {
+    $requestPath = substr($requestPath, strlen($basePath));
+}
+$requested = trim($requestPath, '/');
 $route = trim((string)($_GET['r'] ?? ''), '/');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($requested === 'index.php' || str_ends_with($requested, '/index.php'))) {
+    $query = $_GET;
+    unset($query['r']);
+    $targetRoute = $route;
+    if ($targetRoute === '' && $requested === 'blog/index.php') {
+        $targetRoute = 'blog';
+    }
+    header('Location: ' . url($targetRoute, $query), true, 301);
+    exit;
+}
+
 if ($route === '') {
-    $requestPath = rawurldecode((string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/'));
-    if ($basePath !== '' && str_starts_with($requestPath, $basePath . '/')) $requestPath = substr($requestPath, strlen($basePath));
-    $requested = trim($requestPath, '/');
     if ($requested !== '' && $requested !== 'index.php') {
-        if ($requested === 'blog') {
-            $route = 'blog';
+        if (in_array($requested, ['about', 'blog', 'login', 'logout', 'subscribe', 'install', 'admin'], true)) {
+            $route = $requested;
+        } elseif (preg_match('~^admin/([a-z0-9-]+)$~', $requested, $matches)) {
+            $route = 'admin/' . $matches[1];
         } elseif (preg_match('~^(post|category|page)/([^/]+)$~', $requested, $matches)) {
             $route = $matches[1];
             $_GET['slug'] = $matches[2];
@@ -20,7 +38,7 @@ if ($route === '') {
         }
     }
 }
-if ($route === 'install') { header('Location: ' . $basePath . '/install.php'); exit; }
+if ($route === 'install') { require dirname(__DIR__) . '/install.php'; exit; }
 if ($route === 'admin/media-upload') {
     require_admin();
     header('Content-Type: application/json; charset=utf-8');

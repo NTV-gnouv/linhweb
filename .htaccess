@@ -1,12 +1,31 @@
-Options -Indexes
+Options -Indexes -MultiViews
 RewriteEngine On
-RewriteRule ^(post|category|page)/([^/]+)/?$ index.php?r=$1&slug=$2 [QSA,L]
-RewriteRule ^blog/?$ index.php?r=blog [QSA,L]
+
 # Protect environment, source, database, and storage metadata from direct requests.
 <FilesMatch "^(\.env|\.gitignore|composer\.(json|lock)|.*\.sql)$">
     Require all denied
 </FilesMatch>
 RedirectMatch 403 ^/(app|database)/
+
+# Redirect direct GET requests for legacy .php entry pages to clean URLs.
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s/+([^\s?]*?)about\.php(?:[\s?]|$) [NC]
+RewriteRule ^about\.php$ /%1about [R=301,L]
+
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s/+([^\s?]*?)install\.php(?:[\s?]|$) [NC]
+RewriteRule ^install\.php$ /%1install [R=301,L]
+
+# Canonical clean application routes (override legacy physical files/folders).
+RewriteRule ^(about|blog|login|logout|subscribe|install)/?$ index.php [QSA,L]
+RewriteRule ^admin(?:/.*)?$ index.php [QSA,L]
+RewriteRule ^(post|category|page)/([^/]+)/?$ index.php [QSA,L]
+
+# Front controller fallback for unknown paths (renders CMS 404 page).
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
+
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"

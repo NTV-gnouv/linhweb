@@ -25,14 +25,20 @@ function db(): PDO {
     } catch (PDOException $e) {
         http_response_code(503);
         $detail = envv('APP_DEBUG') === 'true' ? '<pre>' . e($e->getMessage()) . '</pre>' : '';
-        exit('<!doctype html><meta charset="utf-8"><h1>Chưa kết nối được MySQL</h1><p>Hãy bật MySQL trong XAMPP, kiểm tra .env, rồi mở <a href="install.php">trình cài đặt</a>.</p>' . $detail);
+        exit('<!doctype html><meta charset="utf-8"><h1>Chưa kết nối được MySQL</h1><p>Hãy bật MySQL trong XAMPP, kiểm tra .env, rồi mở <a href="install">trình cài đặt</a>.</p>' . $detail);
     }
 }
 
-$scriptName = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
-$basePath = $scriptName !== ''
-    ? (dirname($scriptName) === '/' ? '' : rtrim(dirname($scriptName), '/'))
-    : (parse_url(envv('APP_URL', 'http://localhost'), PHP_URL_PATH) ?: '');
+$docRoot = str_replace('\\', '/', rtrim((string)(realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? '')) ?: ''), '/'));
+$appRoot = str_replace('\\', '/', rtrim((string)(realpath($rootPath) ?: $rootPath), '/'));
+if ($docRoot !== '' && ($appRoot === $docRoot || str_starts_with($appRoot, $docRoot . '/'))) {
+    $basePath = substr($appRoot, strlen($docRoot));
+} else {
+    $scriptName = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    $basePath = $scriptName !== ''
+        ? (dirname($scriptName) === '/' ? '' : rtrim(dirname($scriptName), '/'))
+        : (parse_url(envv('APP_URL', 'http://localhost'), PHP_URL_PATH) ?: '');
+}
 $basePath = rtrim($basePath, '/');
 $sessionName = preg_replace('/[^A-Za-z0-9_-]/', '', envv('SESSION_NAME', 'linhweb_session')) ?: 'linhweb_session';
 session_name($sessionName);
@@ -47,12 +53,24 @@ header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 function e(?string $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function url(string $route = '', array $params = []): string {
     global $basePath;
-    if ($route === 'blog') return $basePath . '/blog/';
-    if (in_array($route, ['post', 'category', 'page'], true) && isset($params['slug'])) {
-        return $basePath . '/' . $route . '/' . rawurlencode((string)$params['slug']) . '/';
+    $route = trim($route, '/');
+    if ($route === '') {
+        $path = ($basePath !== '' ? $basePath : '') . '/';
+        return $path . ($params ? '?' . http_build_query($params) : '');
     }
-    $params = $route !== '' ? ['r' => $route] + $params : $params;
-    return $basePath . '/index.php' . ($params ? '?' . http_build_query($params) : '');
+    if ($route === 'blog') {
+        $path = $basePath . '/blog/';
+        return $path . ($params ? '?' . http_build_query($params) : '');
+    }
+    if (in_array($route, ['post', 'category', 'page'], true) && isset($params['slug'])) {
+        $slug = (string)$params['slug'];
+        unset($params['slug']);
+        $path = $basePath . '/' . $route . '/' . rawurlencode($slug) . '/';
+        return $path . ($params ? '?' . http_build_query($params) : '');
+    }
+    $segments = array_map('rawurlencode', explode('/', $route));
+    $path = $basePath . '/' . implode('/', $segments);
+    return $path . ($params ? '?' . http_build_query($params) : '');
 }
 function media_url(?string $path): string {
     global $basePath;

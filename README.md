@@ -13,8 +13,8 @@ Website PHP theo mô hình MVC tối giản, dùng MySQL/PDO và không cần Co
 1. Đặt thư mục này tại `xampp/htdocs/linhweb`.
 2. Khởi động **Apache** và **MySQL** trong XAMPP.
 3. Mở `.env`, kiểm tra `APP_URL=http://localhost/linhweb`, tên database và tài khoản MySQL. Bản XAMPP mặc định thường dùng `root` không mật khẩu; hãy đổi nếu môi trường của bạn khác.
-4. Mở `http://localhost/linhweb/install.php`, tạo username và mật khẩu quản trị dài tối thiểu 12 ký tự. Installer tự tạo database `linhweb_cms`, bảng và dữ liệu mẫu.
-5. Quản trị tại `http://localhost/linhweb/index.php?r=login`.
+4. Mở `http://localhost/linhweb/install`, tạo username và mật khẩu quản trị dài tối thiểu 12 ký tự. Installer tự tạo database `linhweb_cms`, bảng và dữ liệu mẫu.
+5. Quản trị tại `http://localhost/linhweb/login` (hoặc `http://localhost/linhweb/admin`).
 
 Nếu thư mục dự án khác `linhweb`, cập nhật `APP_URL` trong `.env`. Không đưa `.env` lên Git; `.gitignore` đã loại trừ file này. Sau cài đặt, trang cài đặt sẽ bị khóa khi có tài khoản admin.
 
@@ -32,7 +32,7 @@ Nếu thư mục dự án khác `linhweb`, cập nhật `APP_URL` trong `.env`. 
 - `database/schema.sql`: cấu trúc database; `install.php`: khởi tạo database và tài khoản admin.
 - `storage/uploads`: file ảnh tải lên; thư mục chặn thực thi PHP.
 - `assets`: CSS/JS frontend và CMS.
-- `blog/`, `categories/`, các file HTML/PHP cũ: bản legacy giữ lại để đối chiếu; CMS dùng các URL `index.php?r=...`.
+- `blog/`, `categories/`, các file HTML/PHP cũ: bản legacy giữ lại để đối chiếu; CMS dùng các URL chuẩn không đuôi `.php` (`/`, `/about`, `/blog/`, `/category/<slug>/`, `/post/<slug>/`, `/page/<slug>/`, `/login`, `/admin/...`).
 
 ## Bảo mật và vận hành
 
