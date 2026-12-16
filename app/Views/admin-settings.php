@@ -48,7 +48,12 @@ $groups=[
                                 <input type="hidden" name="<?= e($key) ?>" value="<?= e($safeColor) ?>" data-color-value>
                             </div>
                         <?php elseif($isImage): ?>
-                            <div class="image-picker"><input id="setting-<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($value) ?>" placeholder="Chọn ảnh từ thư viện media"><button class="button secondary" type="button" data-open-media data-target="setting-<?= e($key) ?>">Chọn ảnh</button></div>
+                            <div class="image-preview-field" data-image-field>
+                                <div class="image-picker-row">
+                                    <div class="image-mini-preview <?= $value===''?'is-empty':'' ?>" data-image-preview><img src="<?= $value!==''?e(media_url($value)):'' ?>" alt="" data-image-preview-img <?= $value===''?'hidden':'' ?>><i class="fa-regular fa-image" aria-hidden="true" data-image-preview-icon <?= $value!==''?'hidden':'' ?>></i></div>
+                                    <div class="image-picker"><input id="setting-<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($value) ?>" placeholder="Chọn ảnh từ thư viện media"><button class="button secondary" type="button" data-open-media data-target="setting-<?= e($key) ?>">Chọn ảnh</button><button class="button secondary" type="button" data-clear-image="setting-<?= e($key) ?>" <?= $value===''?'hidden':'' ?>>Xóa</button></div>
+                                </div>
+                            </div>
                         <?php elseif(in_array($key,['font_heading','font_body'],true)): ?>
                             <select id="setting-<?= e($key) ?>" name="<?= e($key) ?>"><?php foreach(['Cormorant Garamond','Lora','Inter'] as $font): ?><option value="<?= e($font) ?>" <?= $value===$font?'selected':'' ?>><?= e($font) ?></option><?php endforeach; ?></select>
                         <?php elseif($isLong): ?>
@@ -63,7 +68,3 @@ $groups=[
     <?php endforeach; ?>
     <div class="settings-savebar"><span>Lưu các thay đổi cho toàn bộ website</span><button class="button" type="submit">Lưu cài đặt</button></div>
 </form>
-<?php if($media): ?><dialog id="legacy-media-dialog-settings" class="panel" hidden>
-    <div class="settings-section-heading"><div><span class="settings-section-mark"></span><h2>Chọn ảnh từ thư viện</h2></div><button class="button secondary small" type="button" onclick="this.closest('dialog').close()">Đóng</button></div>
-    <div class="media-grid"><?php foreach($media as $image): ?><button type="button" class="media-tile media-choice" data-media-select data-path="<?= e($image['file_path']) ?>" data-url="<?= e(media_url($image['file_path'])) ?>"><img src="<?= e(media_url($image['file_path'])) ?>" alt="<?= e($image['alt_text']) ?>"><span><?= e($image['alt_text'] ?: basename($image['file_path'])) ?></span></button><?php endforeach; ?></div>
-</dialog><?php endif; ?>

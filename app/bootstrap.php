@@ -100,13 +100,41 @@ function slugify(string $text): string {
     return trim(preg_replace('/[^a-z0-9]+/', '-', $text) ?? '', '-') ?: 'bai-viet';
 }
 function clean_html(string $html): string {
-    $allowed = ['p','br','strong','b','em','i','u','s','h2','h3','h4','ul','ol','li','blockquote','a','img','figure','figcaption','hr'];
+    $allowed = ['p','br','strong','b','em','i','u','s','h2','h3','h4','ul','ol','li','blockquote','a','img','figure','figcaption','hr','span','div','pre','code','sub','sup','table','thead','tbody','tr','th','td'];
+    $allowedClasses = ['align-left','align-center','align-right','align-wide','editor-figure'];
     if (!class_exists(DOMDocument::class)) return nl2br(e(strip_tags($html)));
     $dom = new DOMDocument('1.0', 'UTF-8');
     libxml_use_internal_errors(true);
     $dom->loadHTML('<?xml encoding="utf-8" ?><div>' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
     libxml_clear_errors();
-    $walk = function (DOMNode $node) use (&$walk, $allowed): string {
+    $cleanClass = static function (string $raw) use ($allowedClasses): string {
+        $kept = [];
+        foreach (preg_split('/\s+/', trim($raw)) ?: [] as $cls) {
+            if ($cls !== '' && in_array($cls, $allowedClasses, true)) $kept[] = $cls;
+        }
+        return implode(' ', array_unique($kept));
+    };
+    $cleanStyle = static function (string $raw, string $tag): string {
+        $kept = [];
+        foreach (explode(';', $raw) as $decl) {
+            if (!str_contains($decl, ':')) continue;
+            [$prop, $val] = explode(':', $decl, 2);
+            $prop = strtolower(trim($prop));
+            $val = trim($val);
+            if ($val === '' || preg_match('/expression|url\s*\(|javascript:/i', $val)) continue;
+            if ($prop === 'text-align' && in_array(strtolower($val), ['left','center','right','justify'], true)) {
+                $kept['text-align'] = strtolower($val);
+            } elseif (($prop === 'width' || $prop === 'max-width') && in_array($tag, ['img','figure','table'], true) && preg_match('/^\d{1,4}(?:\.\d+)?(?:%|px)$/', $val)) {
+                $kept[$prop] = $val;
+            } elseif (($prop === 'color' || $prop === 'background-color') && (preg_match('/^#[0-9a-f]{3,6}$/i', $val) || preg_match('/^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i', $val))) {
+                $kept[$prop] = $val;
+            }
+        }
+        $out = [];
+        foreach ($kept as $k => $v) $out[] = $k . ':' . $v;
+        return implode(';', $out);
+    };
+    $walk = function (DOMNode $node) use (&$walk, $allowed, $cleanClass, $cleanStyle): string {
         if ($node instanceof DOMText) return e($node->nodeValue);
         if (!$node instanceof DOMElement) { $s=''; foreach ($node->childNodes as $child) $s .= $walk($child); return $s; }
         $tag = strtolower($node->tagName);
@@ -116,12 +144,25 @@ function clean_html(string $html): string {
         $attrs = '';
         if ($tag === 'a') {
             $href = trim($node->getAttribute('href'));
-            if (preg_match('~^(https?://|mailto:|/(?!/)|#)~i', $href)) $attrs = ' href="' . e($href) . '" rel="nofollow noopener"';
+            if (preg_match('~^(https?://|mailto:|/(?!/)|#)~i', $href)) {
+                $attrs = ' href="' . e($href) . '"';
+                if (strtolower(trim($node->getAttribute('target'))) === '_blank') {
+                    $attrs .= ' target="_blank" rel="noopener noreferrer nofollow"';
+                } else {
+                    $attrs .= ' rel="nofollow noopener"';
+                }
+            }
         } elseif ($tag === 'img') {
             $src = trim($node->getAttribute('src'));
-            if (!preg_match('~^(https?://|/(?!/)|storage/)~i', $src)) return '';
+            if (!preg_match('~^(https?://|/(?!/)|storage/|img/)~i', $src)) return '';
             $attrs = ' src="' . e($src) . '" alt="' . e($node->getAttribute('alt')) . '" loading="lazy"';
+            $widthAttr = trim($node->getAttribute('width'));
+            if (preg_match('/^\d{1,4}$/', $widthAttr)) $attrs .= ' width="' . e($widthAttr) . '"';
         }
+        $cls = $cleanClass($node->getAttribute('class'));
+        if ($cls !== '') $attrs .= ' class="' . e($cls) . '"';
+        $sty = $cleanStyle($node->getAttribute('style'), $tag);
+        if ($sty !== '') $attrs .= ' style="' . e($sty) . '"';
         if ($tag === 'br' || $tag === 'hr' || $tag === 'img') return '<' . $tag . $attrs . '>';
         return '<' . $tag . $attrs . '>' . $inside . '</' . $tag . '>';
     };
